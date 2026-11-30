@@ -36,6 +36,7 @@ constexpr quint8 PAR_DECIMALS    = 0x07;   // digits after the point
 constexpr quint8 PAR_FAULT_MODE  = 0x08;   // what to show on fault
 constexpr quint8 PAR_SENSOR_PERIOD   = 0x09;   // period of the sensor frame, ms
 constexpr quint8 PAR_CAN_BITRATE     = 0x0A;   // bus speed, kbit/s, saved at once, used from the next boot
+constexpr quint8 PAR_BRIGHTNESS      = 0x0B;   // display backlight, percent (5..100)
 constexpr quint8 PAR_ALARM_ENABLE    = 0x20;   // per alarm (index 0..2)
 constexpr quint8 PAR_ALARM_THRESHOLD = 0x21;
 constexpr quint8 PAR_ALARM_HYST      = 0x22;
@@ -506,6 +507,7 @@ void CanBackend::readSensorParams(int nodeId)
     readParam(nodeId, PAR_ALARM_STARTUP);
     readParam(nodeId, PAR_SENSOR_PERIOD);
     readParam(nodeId, PAR_CAN_BITRATE);
+    readParam(nodeId, PAR_BRIGHTNESS);
     readParam(nodeId, PAR_TABLE_N);
 }
 
@@ -628,6 +630,7 @@ void CanBackend::handleParamValue(quint8 node, quint8 param, quint8 index, quint
     case PAR_ALARM_STARTUP:   sp.alarmStartup = int(value); break;
     case PAR_SENSOR_PERIOD:   sp.periodMs = int(value); break;
     case PAR_CAN_BITRATE:     sp.kbpsNext = int(value); break;
+    case PAR_BRIGHTNESS:      sp.brightness = int(value); break;
     case PAR_TABLE_N:
         sp.tableN = int(value);
         sp.table.clear();                     // the points are asked again, one by one
@@ -647,11 +650,15 @@ void CanBackend::handleParamValue(quint8 node, quint8 param, quint8 index, quint
 // The board answered a WRITE / SAVE / RESET.
 void CanBackend::handleParamAck(quint8 node, quint8 cmd, quint8 param, quint8 status)
 {
-    // A board with an older firmware does not know the bus speed parameter and
-    // refuses to read it. That is not an error for the user: the speed is marked
-    // as "not supported" (0) and the page disables the speed buttons.
-    if (cmd == CMD_PARAM_READ && param == PAR_CAN_BITRATE && status != 0) {
-        m_params[node].kbpsNext = 0;
+    // A board with an older firmware does not know the bus speed and brightness
+    // parameters and refuses to read them. That is not an error for the user:
+    // the value is marked as "not supported" (0) and the page disables its controls.
+    if (cmd == CMD_PARAM_READ && status != 0
+        && (param == PAR_CAN_BITRATE || param == PAR_BRIGHTNESS)) {
+        if (param == PAR_CAN_BITRATE)
+            m_params[node].kbpsNext = 0;
+        else
+            m_params[node].brightness = 0;
         emit sensorParamsChanged(node);
         return;
     }
@@ -679,7 +686,7 @@ void CanBackend::handleParamAck(quint8 node, quint8 cmd, quint8 param, quint8 st
         } else if (param == PAR_ALARM_STARTUP) {
             readParam(node, param);
         }
-        if (param == PAR_SENSOR_PERIOD)
+        if (param == PAR_SENSOR_PERIOD || param == PAR_BRIGHTNESS)
             readParam(node, param);
     } else if (cmd == CMD_PARAM_RESET) {
         readSensorParams(node);               // factory values: read everything again
@@ -699,6 +706,7 @@ QVariantMap CanBackend::sensorParams(int nodeId) const
     m["tableN"]   = sp.tableN;
     m["nodeNext"] = sp.nodeNext;
     m["kbpsNext"] = sp.kbpsNext;
+    m["brightness"] = sp.brightness;
     m["nameKnown"]  = (sp.nameMask == 7);                          // all 3 pieces arrived
     m["name"]       = QString::fromUtf8(sp.nameBytes.constData()); // ends at the first zero
     m["unitKnown"]  = sp.unitOk;

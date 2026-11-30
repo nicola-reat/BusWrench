@@ -97,6 +97,8 @@ Rectangle {
     property alias maFm1: maFm1
     property alias cPrevName: cPrevName
     property alias cPrevValue: cPrevValue
+    property alias brightArea: brightArea
+    property alias cBright: cBright
     // ---- "Allarmi" tab ----
     property alias tabAlarm: tabAlarm
     property alias alarmArea: alarmArea
@@ -1296,15 +1298,49 @@ Rectangle {
                 }
             }
 
+            // Brightness: BusWrench puts the slider inside brightArea
             Text {
                 x: 16
-                y: 322
-                width: 528
-                height: 70
-                text: qsTr("Questi testi li legge il firmware dalla memoria della scheda: lo stesso programma va bene per tutti i gauge. Premi \"Invia alla scheda\" per provarli e \"Salva sulla scheda\" per tenerli.")
+                y: 316
+                width: 300
+                height: 16
+                text: qsTr("Luminosità del display")
                 color: "#8fa3bf"
                 font.pixelSize: 12
-                wrapMode: Text.WordWrap
+                font.bold: true
+            }
+            Rectangle {
+                id: brightArea
+                x: 16
+                y: 334
+                width: 430
+                height: 36
+                radius: 10
+                color: "#12274a"
+            }
+            Text {
+                id: cBright
+                x: 456
+                y: 334
+                width: 88
+                height: 36
+                text: qsTr("80 %")
+                color: "#ffffff"
+                font.family: "Consolas"
+                font.pixelSize: 14
+                font.bold: true
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                x: 16
+                y: 378
+                width: 528
+                height: 20
+                text: qsTr("\"Invia alla scheda\" per provarli, \"Salva sulla scheda\" per tenerli. La luminosità si vede subito.")
+                color: "#8fa3bf"
+                font.pixelSize: 12
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
             }
         }
 

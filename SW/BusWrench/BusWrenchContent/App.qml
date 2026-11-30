@@ -312,6 +312,9 @@ Window {
     property int cfgKbps: -1
     property int cfgKbpsSel: -1
     property int cfgKbpsTarget: -1
+    // Brightness of the display saved in the board, percent (-1 = not read yet,
+    // 0 = the firmware does not have this parameter).
+    property int cfgBright: -1
 
     // Number -> text like "0x46" (at least two digits, capital letters).
     function hexId(v) { return "0x" + (v < 16 ? "0" : "") + v.toString(16).toUpperCase() }
@@ -419,6 +422,11 @@ Window {
         }
         if (p.alarmStartup >= 0 && !pg.inStartup.activeFocus)
             pg.inStartup.text = String(p.alarmStartup)
+        if (p.brightness >= 0) {
+            cfgBright = p.brightness
+            if (p.brightness > 0 && !brightSlider.pressed)  // not while the user drags it
+                brightSlider.value = p.brightness
+        }
         if (p.periodMs >= 0) {
             cfgPeriod = p.periodMs
             if (!pg.inPeriod.activeFocus)
@@ -792,6 +800,9 @@ Window {
         pageConfig.fm0.color: window.cfgFaultMode === 0 ? "#1E7BFF" : "transparent"
         pageConfig.fm1.color: window.cfgFaultMode === 1 ? "#1E7BFF" : "transparent"
         pageConfig.cPrevName.text: pageConfig.inName.text
+        // Brightness: the number follows the slider while it moves.
+        pageConfig.cBright.text: window.cfgBright === 0 ? "-" : Math.round(brightSlider.value) + " %"
+        pageConfig.cBright.opacity: brightSlider.enabled ? 1.0 : 0.4
         // Preview: the real value with the chosen decimals and unit; on fault "- - -"
         // or the last valid value, as chosen.
         pageConfig.cPrevValue.text:
@@ -1515,6 +1526,7 @@ Window {
         window.cfgDirty = false
         window.cfgKbps = -1                   // the speed of the new board is read again
         window.cfgKbpsSel = -1
+        window.cfgBright = -1                 // the brightness of the new board is read again
         if (mainScreen.state === "config" && cfgNode >= 0)
             can.readSensorParams(cfgNode)
     }
@@ -1729,6 +1741,8 @@ Window {
             }
             can.writeParam(window.cfgNode, 0x24, 0, startS)
             can.writeParam(window.cfgNode, 0x09, 0, per)               // period of the sensor frame
+            if (window.cfgBright > 0)                                  // brightness (new firmware only)
+                can.writeParam(window.cfgNode, 0x0B, 0, Math.round(brightSlider.value))
             window.cfgDirty = false
             window.showToast(qsTr("Valori scritti sulla scheda (non ancora salvati)"))
         }
@@ -2279,6 +2293,58 @@ Window {
                 window.cfgFaultMode = index
                 window.cfgDirty = true
             }
+        }
+    }
+    // Brightness slider, placed in the "brightArea" box of the Display tab.
+    // 5 to 100 percent, steps of 5. The value is sent to the board when the
+    // mouse is released, so the effect is seen at once on the gauge; it is kept
+    // after power off only with "Salva sulla scheda", like the other values.
+    Slider {
+        id: brightSlider
+        parent: mainScreen.pageConfig.brightArea
+        anchors.fill: parent
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        from: 5
+        to: 100
+        stepSize: 5
+        snapMode: Slider.SnapAlways
+        value: 80
+        enabled: window.cfgFresh && window.cfgBright > 0
+        opacity: enabled ? 1.0 : 0.4
+
+        onPressedChanged: {
+            if (!pressed && enabled)
+                can.writeParam(window.cfgNode, 0x0B, 0, Math.round(value))
+        }
+
+        // Track: dark line, blue up to the handle.
+        background: Rectangle {
+            x: brightSlider.leftPadding
+            y: brightSlider.topPadding + brightSlider.availableHeight / 2 - height / 2
+            width: brightSlider.availableWidth
+            height: 6
+            radius: 3
+            color: "#2A4570"
+
+            Rectangle {
+                width: brightSlider.visualPosition * parent.width
+                height: parent.height
+                radius: 3
+                color: "#1E7BFF"
+            }
+        }
+
+        // Handle: white circle with a blue border.
+        handle: Rectangle {
+            x: brightSlider.leftPadding + brightSlider.visualPosition * (brightSlider.availableWidth - width)
+            y: brightSlider.topPadding + brightSlider.availableHeight / 2 - height / 2
+            width: 20
+            height: 20
+            radius: 10
+            color: brightSlider.pressed ? "#DCE8FF" : "#FFFFFF"
+            border.color: "#1E7BFF"
+            border.width: 2
         }
     }
     /* ---------- Configuration page: Alarms tab ---------- */
