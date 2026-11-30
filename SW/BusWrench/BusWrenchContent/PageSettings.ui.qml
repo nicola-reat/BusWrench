@@ -280,7 +280,7 @@ Rectangle {
                 y: 8
                 width: 304
                 height: 48
-                text: qsTr("Le schede sono fissate a 500 kbit/s. Con un valore diverso non risponderanno alla scansione.")
+                text: qsTr("Deve essere uguale a quella delle schede. Per cambiare la velocità di una scheda: Configurazione, scheda CAN.")
                 color: "#f3d9a4"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap

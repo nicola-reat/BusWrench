@@ -306,6 +306,12 @@ Window {
     // Node ID asked to the board (-1 = no change in progress). When the board
     // confirms it, the board is restarted so the new ID becomes active.
     property int cfgNodeTarget: -1
+    // Bus speed of the board (kbit/s): the one saved in the board (-1 = not read yet,
+    // 0 = the firmware does not have this parameter), the one selected with the
+    // buttons, and the one asked to the board (-1 = no change in progress).
+    property int cfgKbps: -1
+    property int cfgKbpsSel: -1
+    property int cfgKbpsTarget: -1
 
     // Number -> text like "0x46" (at least two digits, capital letters).
     function hexId(v) { return "0x" + (v < 16 ? "0" : "") + v.toString(16).toUpperCase() }
@@ -391,6 +397,10 @@ Window {
         if (p.highMv >= 0)   pg.inHigh.text = p.highMv
         if (p.nodeNext >= 0 && !pg.inNode.activeFocus)      // not while the user is typing
             pg.inNode.text = hexId(p.nodeNext)
+        if (p.kbpsNext >= 0 && p.kbpsNext !== cfgKbps) {    // only when it changes: the
+            cfgKbps = p.kbpsNext                            // selection of the user stays
+            cfgKbpsSel = p.kbpsNext
+        }
         if (p.nameKnown && !pg.inName.activeFocus)      // not while the user is typing
             pg.inName.text = p.name
         if (p.unitKnown) {
@@ -793,6 +803,26 @@ Window {
 
         pageConfig.tabCan.visible: window.cfgTab === 3
         pageConfig.btnNode.opacity: window.cfgFresh ? 1.0 : 0.4
+        // Bus speed: the selected button is blue; the buttons are dimmed when the
+        // board is offline or its firmware cannot change the speed. "Cambia velocità"
+        // is active only when a speed different from the saved one is selected.
+        pageConfig.kbps125.opacity:  window.cfgFresh && window.cfgKbps > 0 ? 1.0 : 0.4
+        pageConfig.kbps250.opacity:  window.cfgFresh && window.cfgKbps > 0 ? 1.0 : 0.4
+        pageConfig.kbps500.opacity:  window.cfgFresh && window.cfgKbps > 0 ? 1.0 : 0.4
+        pageConfig.kbps1000.opacity: window.cfgFresh && window.cfgKbps > 0 ? 1.0 : 0.4
+        pageConfig.kbps125.color:  window.cfgKbpsSel === 125  ? "#0E2A52" : "#0A1830"
+        pageConfig.kbps125.border.color:  window.cfgKbpsSel === 125  ? "#1E7BFF" : "#2A4570"
+        pageConfig.kbps250.color:  window.cfgKbpsSel === 250  ? "#0E2A52" : "#0A1830"
+        pageConfig.kbps250.border.color:  window.cfgKbpsSel === 250  ? "#1E7BFF" : "#2A4570"
+        pageConfig.kbps500.color:  window.cfgKbpsSel === 500  ? "#0E2A52" : "#0A1830"
+        pageConfig.kbps500.border.color:  window.cfgKbpsSel === 500  ? "#1E7BFF" : "#2A4570"
+        pageConfig.kbps1000.color: window.cfgKbpsSel === 1000 ? "#0E2A52" : "#0A1830"
+        pageConfig.kbps1000.border.color: window.cfgKbpsSel === 1000 ? "#1E7BFF" : "#2A4570"
+        pageConfig.btnKbps.opacity: window.cfgFresh && window.cfgKbps > 0
+                                    && window.cfgKbpsSel !== window.cfgKbps ? 1.0 : 0.4
+        pageConfig.cKbpsNote.text: window.cfgKbps === 0
+            ? qsTr("Il firmware di questa scheda non permette di cambiare la velocità: aggiornalo per usare questa funzione.")
+            : qsTr("Salvata subito nella scheda, vale dopo il riavvio. Anche BusWrench passa alla nuova velocità: le schede rimaste alla vecchia non si vedono più.")
         pageConfig.cNodeIds.text: window.cfgNode < 0 ? "" :
             window.hexId(0x500 + window.cfgNode) + qsTr("   valore del sensore, ogni ") + window.cfgPeriod + qsTr(" ms\n")
           + window.hexId(0x600 + window.cfgNode) + qsTr("   comandi ricevuti dalla scheda\n")
@@ -1409,6 +1439,7 @@ Window {
                 return
             if (status !== 0) {
                 window.cfgNodeTarget = -1
+                window.cfgKbpsTarget = -1
                 window.showToast(qsTr("La scheda ha rifiutato il comando (codice ") + status + ")", true)
                 return
             }
@@ -1425,7 +1456,32 @@ Window {
                 can.sendAction(window.cfgNode, window.cmdReboot)
                 rescanTimer.restart()
                 window.cfgNodeTarget = -1
+            } else if (cmd === 0x31 && param === 0x0A && window.cfgKbpsTarget > 0) {
+                // The board saved the new bus speed: restart it, then move BusWrench
+                // to the same speed and scan again, selecting the same board.
+                window.showToast(qsTr("Velocità salvata: la scheda si riavvia a %1 kbit/s")
+                                 .arg(window.cfgKbpsTarget))
+                window.preferredNode = window.hexId(window.cfgNode)
+                can.sendAction(window.cfgNode, window.cmdReboot)
+                kbpsSwitchTimer.kbps = window.cfgKbpsTarget
+                kbpsSwitchTimer.restart()
+                window.cfgKbpsTarget = -1
             }
+        }
+    }
+
+    // Moves the adapter to the new bus speed a moment after the reboot command,
+    // so the command leaves the adapter at the old speed first. The speed is also
+    // saved in the settings, so BusWrench starts at it next time too.
+    Timer {
+        id: kbpsSwitchTimer
+        property int kbps: 500
+        interval: 200
+        onTriggered: {
+            settings.bitrate = kbps
+            window.pendingBitrate = kbps
+            can.applyBitrate(kbps)
+            rescanTimer.restart()
         }
     }
 
@@ -1457,6 +1513,8 @@ Window {
     // The selected board changed while the page is open: read the new one.
     onCfgNodeChanged: {
         window.cfgDirty = false
+        window.cfgKbps = -1                   // the speed of the new board is read again
+        window.cfgKbpsSel = -1
         if (mainScreen.state === "config" && cfgNode >= 0)
             can.readSensorParams(cfgNode)
     }
@@ -2146,6 +2204,55 @@ Window {
         onAccepted: {
             window.cfgNodeTarget = newId
             can.writeParam(window.cfgNode, 0x04, 0, newId)      // saved at once by the board
+        }
+    }
+    /* ---------- Configuration page: bus speed ---------- */
+
+    // Click on a speed: only selects it (sent with "Cambia velocità e riavvia").
+    Instantiator {
+        model: [mainScreen.pageConfig.maKbps125, mainScreen.pageConfig.maKbps250,
+                mainScreen.pageConfig.maKbps500, mainScreen.pageConfig.maKbps1000]
+        delegate: Connections {
+            target: modelData
+            function onClicked() {
+                if (window.cfgFresh && window.cfgKbps > 0)
+                    window.cfgKbpsSel = [125, 250, 500, 1000][index]
+            }
+        }
+    }
+
+    // "Cambia velocità e riavvia": checks the choice, then asks for a confirmation.
+    Connections {
+        target: mainScreen.pageConfig.maKbpsApply
+        function onClicked() {
+            if (!window.cfgFresh)
+                return
+            if (window.cfgKbps === 0) {
+                window.showToast(qsTr("Il firmware di questa scheda non permette di cambiare la velocità"), true)
+                return
+            }
+            if (window.cfgKbps < 0 || window.cfgKbpsSel < 0)
+                return                                  // not read from the board yet
+            if (window.cfgKbpsSel === window.cfgKbps) {
+                window.showToast(qsTr("È già la velocità di questa scheda"), true)
+                return
+            }
+            if (updater.busy) {
+                window.showToast(qsTr("Impossibile durante un aggiornamento"), true)
+                return
+            }
+            kbpsDialog.open()
+        }
+    }
+    MessageDialog {
+        id: kbpsDialog
+        title: qsTr("Cambia velocità del bus")
+        text: qsTr("La scheda passa da %1 a %2 kbit/s e si riavvia. Anche BusWrench passerà a %2 kbit/s: le schede rimaste a %1 kbit/s non saranno più visibili finché non torni a %1 in Impostazioni. Continuare?")
+              .arg(window.cfgKbps).arg(window.cfgKbpsSel)
+        buttons: MessageDialog.Yes | MessageDialog.No
+        onAccepted: {
+            window.cfgKbpsTarget = window.cfgKbpsSel
+            can.writeParam(window.cfgNode, 0x0A, 0, window.cfgKbpsSel)   // saved at once by the board
         }
     }
     /* ---------- Configuration page: Display tab ---------- */

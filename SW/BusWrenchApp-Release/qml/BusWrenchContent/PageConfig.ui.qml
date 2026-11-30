@@ -70,6 +70,17 @@ Rectangle {
     property alias btnNode: btnNode
     property alias maNode: maNode
     property alias cNodeIds: cNodeIds
+    property alias kbps125: kbps125
+    property alias kbps250: kbps250
+    property alias kbps500: kbps500
+    property alias kbps1000: kbps1000
+    property alias maKbps125: maKbps125
+    property alias maKbps250: maKbps250
+    property alias maKbps500: maKbps500
+    property alias maKbps1000: maKbps1000
+    property alias btnKbps: btnKbps
+    property alias maKbpsApply: maKbpsApply
+    property alias cKbpsNote: cKbpsNote
     // ---- "Display" tab ----
     property alias tabDisplay: tabDisplay
     property alias inName: inName
@@ -1441,9 +1452,9 @@ Rectangle {
             }
             Rectangle {
                 id: btnNode
-                x: 152
+                x: 312
                 y: 62
-                width: 230
+                width: 232
                 height: 34
                 radius: 8
                 color: "#1e7bff"
@@ -1464,10 +1475,155 @@ Rectangle {
             }
             Text {
                 x: 16
-                y: 108
+                y: 102
                 width: 528
-                height: 54
-                text: qsTr("Il nuovo nodo viene salvato subito nella scheda e vale dopo il riavvio. Cambia il nodo con una sola scheda alla volta sul bus: due schede con lo stesso numero si disturbano.")
+                height: 32
+                text: qsTr("Salvato subito nella scheda, vale dopo il riavvio. Cambialo con una sola scheda alla volta sul bus: due schede con lo stesso nodo si disturbano.")
+                color: "#8fa3bf"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+            // Bus speed: one button per speed, BusWrench colors the selected one
+            Text {
+                x: 16
+                y: 140
+                width: 400
+                height: 16
+                text: qsTr("Velocità del bus (kbit/s)")
+                color: "#8fa3bf"
+                font.pixelSize: 12
+                font.bold: true
+            }
+            Rectangle {
+                id: kbps125
+                x: 16
+                y: 158
+                width: 64
+                height: 34
+                radius: 8
+                color: "#0a1830"
+                border.color: "#2a4570"
+                border.width: 1
+
+                Text {
+                    anchors.fill: parent
+                    text: "125"
+                    color: "#ffffff"
+                    font.pixelSize: 13
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    id: maKbps125
+                    anchors.fill: parent
+                }
+            }
+            Rectangle {
+                id: kbps250
+                x: 88
+                y: 158
+                width: 64
+                height: 34
+                radius: 8
+                color: "#0a1830"
+                border.color: "#2a4570"
+                border.width: 1
+
+                Text {
+                    anchors.fill: parent
+                    text: "250"
+                    color: "#ffffff"
+                    font.pixelSize: 13
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    id: maKbps250
+                    anchors.fill: parent
+                }
+            }
+            Rectangle {
+                id: kbps500
+                x: 160
+                y: 158
+                width: 64
+                height: 34
+                radius: 8
+                color: "#0a1830"
+                border.color: "#2a4570"
+                border.width: 1
+
+                Text {
+                    anchors.fill: parent
+                    text: "500"
+                    color: "#ffffff"
+                    font.pixelSize: 13
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    id: maKbps500
+                    anchors.fill: parent
+                }
+            }
+            Rectangle {
+                id: kbps1000
+                x: 232
+                y: 158
+                width: 64
+                height: 34
+                radius: 8
+                color: "#0a1830"
+                border.color: "#2a4570"
+                border.width: 1
+
+                Text {
+                    anchors.fill: parent
+                    text: "1000"
+                    color: "#ffffff"
+                    font.pixelSize: 13
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    id: maKbps1000
+                    anchors.fill: parent
+                }
+            }
+            Rectangle {
+                id: btnKbps
+                x: 312
+                y: 158
+                width: 232
+                height: 34
+                radius: 8
+                color: "#1e7bff"
+
+                Text {
+                    anchors.fill: parent
+                    text: qsTr("Cambia velocità e riavvia")
+                    color: "#ffffff"
+                    font.pixelSize: 13
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    id: maKbpsApply
+                    anchors.fill: parent
+                }
+            }
+            Text {
+                id: cKbpsNote
+                x: 16
+                y: 198
+                width: 528
+                height: 32
+                text: qsTr("Salvata subito nella scheda, vale dopo il riavvio. Anche BusWrench passa alla nuova velocità: le schede rimaste alla vecchia non si vedono più.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1475,7 +1631,7 @@ Rectangle {
             // Period of the sensor frame
             Text {
                 x: 16
-                y: 176
+                y: 238
                 width: 400
                 height: 16
                 text: qsTr("Periodo del frame del sensore")
@@ -1485,7 +1641,7 @@ Rectangle {
             }
             Rectangle {
                 x: 16
-                y: 194
+                y: 256
                 width: 120
                 height: 34
                 radius: 8
@@ -1511,35 +1667,25 @@ Rectangle {
             }
             Text {
                 x: 150
-                y: 194
+                y: 256
                 width: 394
                 height: 34
-                text: qsTr("ms (da 20 a 500)")
+                text: qsTr("ms (da 20 a 500). Meno ms = più traffico sul bus.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 verticalAlignment: Text.AlignVCenter
             }
-            Text {
-                x: 16
-                y: 238
-                width: 528
-                height: 46
-                text: qsTr("Ogni quanti millisecondi la scheda manda il valore sul bus. 100 va bene per quasi tutto: meno ms vuol dire più traffico sul bus.")
-                color: "#8fa3bf"
-                font.pixelSize: 12
-                wrapMode: Text.WordWrap
-            }
             // IDs used by this node (BusWrench fills the text)
             Rectangle {
                 x: 16
-                y: 292
+                y: 300
                 width: 528
                 height: 1
                 color: "#1b3050"
             }
             Text {
                 x: 16
-                y: 300
+                y: 308
                 width: 528
                 height: 18
                 text: qsTr("ID usati da questo nodo (si calcolano dal numero del nodo)")
@@ -1550,14 +1696,14 @@ Rectangle {
             Text {
                 id: cNodeIds
                 x: 16
-                y: 326
+                y: 330
                 width: 528
-                height: 76
+                height: 72
                 text: qsTr("0x545   valore del sensore, ogni 100 ms\n0x645   comandi ricevuti dalla scheda\n0x6C5   risposte e heartbeat\n0x745   dati del file durante l'aggiornamento")
                 color: "#c9d6ea"
                 font.family: "Consolas"
                 font.pixelSize: 12
-                lineHeight: 1.4
+                lineHeight: 1.3
             }
         }
         // ---- live sensor frame (right) ----
