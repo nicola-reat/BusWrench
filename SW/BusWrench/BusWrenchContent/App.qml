@@ -315,6 +315,23 @@ Window {
     // Brightness of the display saved in the board, percent (-1 = not read yet,
     // 0 = the firmware does not have this parameter).
     property int cfgBright: -1
+    // Icon of the gauge: ID of the icons built into the firmware (-1 = not read yet,
+    // -2 = the firmware does not have this parameter). Sent with "Invia alla scheda".
+    property int cfgIcon: -1
+    // The icons of the firmware, in the same order: the position is the ID.
+    // The PNG files are the same used to build the firmware (FW/CanGauge/icons).
+    readonly property var gaugeIcons: [
+        { file: "00_fuel.png",         label: qsTr("Carburante") },
+        { file: "01_oil.png",          label: qsTr("Olio") },
+        { file: "02_coolant_temp.png", label: qsTr("Temp. acqua") },
+        { file: "03_oil_temp.png",     label: qsTr("Temp. olio") },
+        { file: "04_temperature.png",  label: qsTr("Temperatura") },
+        { file: "05_pressure.png",     label: qsTr("Pressione") },
+        { file: "06_battery.png",      label: qsTr("Batteria") },
+        { file: "07_turbo.png",        label: qsTr("Turbo") },
+        { file: "08_brake_temp.png",   label: qsTr("Temp. freni") },
+        { file: "09_engine.png",       label: qsTr("Motore") }
+    ]
 
     // Number -> text like "0x46" (at least two digits, capital letters).
     function hexId(v) { return "0x" + (v < 16 ? "0" : "") + v.toString(16).toUpperCase() }
@@ -411,6 +428,7 @@ Window {
             if (!pg.inUnit.activeFocus)
                 pg.inUnit.text = p.unit
         }
+        if (p.icon !== undefined && p.icon !== -1) cfgIcon = p.icon   // -2 = not supported
         if (p.decimals >= 0)  cfgDecimals = p.decimals
         if (p.faultMode >= 0) cfgFaultMode = p.faultMode
         // Alarms: -1 = this value has not arrived yet
@@ -800,6 +818,12 @@ Window {
         pageConfig.fm0.color: window.cfgFaultMode === 0 ? "#1E7BFF" : "transparent"
         pageConfig.fm1.color: window.cfgFaultMode === 1 ? "#1E7BFF" : "transparent"
         pageConfig.cPrevName.text: pageConfig.inName.text
+        // Icon of the preview: the one chosen in the picker (fuel until it is read).
+        pageConfig.cPrevIcon.source: "images/gauge/"
+                                     + window.gaugeIcons[window.cfgIcon >= 0 ? window.cfgIcon : 0].file
+        pageConfig.cIconNote.text: window.cfgIcon === -2
+            ? qsTr("Il firmware di questa scheda non permette di cambiare l'icona: aggiornalo per usare questa funzione.")
+            : qsTr("Le icone sono nel firmware della scheda. Si invia con \"Invia alla scheda\", come nome e unità.")
         // Brightness: the number follows the slider while it moves.
         pageConfig.cBright.text: window.cfgBright === 0 ? "-" : Math.round(brightSlider.value) + " %"
         pageConfig.cBright.opacity: brightSlider.enabled ? 1.0 : 0.4
@@ -1527,6 +1551,7 @@ Window {
         window.cfgKbps = -1                   // the speed of the new board is read again
         window.cfgKbpsSel = -1
         window.cfgBright = -1                 // the brightness of the new board is read again
+        window.cfgIcon = -1                   // and its icon
         if (mainScreen.state === "config" && cfgNode >= 0)
             can.readSensorParams(cfgNode)
     }
@@ -1743,6 +1768,8 @@ Window {
             can.writeParam(window.cfgNode, 0x09, 0, per)               // period of the sensor frame
             if (window.cfgBright > 0)                                  // brightness (new firmware only)
                 can.writeParam(window.cfgNode, 0x0B, 0, Math.round(brightSlider.value))
+            if (window.cfgIcon >= 0)                                   // icon (new firmware only)
+                can.writeParam(window.cfgNode, 0x0C, 0, window.cfgIcon)
             window.cfgDirty = false
             window.showToast(qsTr("Valori scritti sulla scheda (non ancora salvati)"))
         }
@@ -2295,6 +2322,60 @@ Window {
             }
         }
     }
+    // Icon picker, placed in the "iconPickArea" box of the Display tab: one square
+    // per icon of the firmware, 5 per row. A click selects the icon (blue border)
+    // and marks the page as not written; it is sent with "Invia alla scheda".
+    // The squares are dimmed when the board is offline or its firmware has no icons.
+    Grid {
+        id: iconPicker
+        parent: mainScreen.pageConfig.iconPickArea
+        anchors.fill: parent
+        columns: 5
+        spacing: 8
+        readonly property bool usable: window.cfgFresh && window.cfgIcon >= 0
+        opacity: usable ? 1.0 : 0.4
+
+        Repeater {
+            model: window.gaugeIcons
+
+            delegate: Rectangle {
+                width: 60
+                height: 50
+                radius: 8
+                color: window.cfgIcon === index ? "#16305A" : "#0A1830"
+                border.color: window.cfgIcon === index ? "#1E7BFF" : "#2A4570"
+                border.width: window.cfgIcon === index ? 2 : 1
+
+                Image {
+                    anchors.centerIn: parent
+                    width: 32
+                    height: 32
+                    source: "images/gauge/" + modelData.file
+                    fillMode: Image.PreserveAspectFit
+                    sourceSize: Qt.size(64, 64)
+                }
+
+                // The name of the icon appears as a tooltip when the mouse stays on it.
+                ToolTip.visible: pickMouse.containsMouse
+                ToolTip.delay: 500
+                ToolTip.text: modelData.label
+
+                MouseArea {
+                    id: pickMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: iconPicker.usable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (!iconPicker.usable || window.cfgIcon === index)
+                            return
+                        window.cfgIcon = index
+                        window.cfgDirty = true
+                    }
+                }
+            }
+        }
+    }
+
     // Brightness slider, placed in the "brightArea" box of the Display tab.
     // 5 to 100 percent, steps of 5. The value is sent to the board when the
     // mouse is released, so the effect is seen at once on the gauge; it is kept

@@ -45,6 +45,16 @@ qt6_add_qml_module(BusWrenchContent
         "images/ico_update.svg"
         "images/ico_zap - Blu.svg"
         "images/ico_zap.svg"
+        "images/gauge/00_fuel.png"
+        "images/gauge/01_oil.png"
+        "images/gauge/02_coolant_temp.png"
+        "images/gauge/03_oil_temp.png"
+        "images/gauge/04_temperature.png"
+        "images/gauge/05_pressure.png"
+        "images/gauge/06_battery.png"
+        "images/gauge/07_turbo.png"
+        "images/gauge/08_brake_temp.png"
+        "images/gauge/09_engine.png"
 )
 
 

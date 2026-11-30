@@ -98,6 +98,9 @@ Rectangle {
     property alias cPrevName: cPrevName
     property alias cPrevValue: cPrevValue
     property alias brightArea: brightArea
+    property alias cPrevIcon: cPrevIcon
+    property alias iconPickArea: iconPickArea
+    property alias cIconNote: cIconNote
     property alias cBright: cBright
     // ---- "Allarmi" tab ----
     property alias tabAlarm: tabAlarm
@@ -1372,12 +1375,24 @@ Rectangle {
                 font.bold: true
                 verticalAlignment: Text.AlignVCenter
             }
+            // Icon chosen below, as it appears on the gauge (white here)
+            Image {
+                id: cPrevIcon
+                x: 160
+                y: 46
+                width: 48
+                height: 48
+                source: "images/gauge/00_fuel.png"
+                fillMode: Image.PreserveAspectFit
+                sourceSize.width: 96
+                sourceSize.height: 96
+            }
             Text {
                 id: cPrevName
                 x: 16
-                y: 64
+                y: 98
                 width: 336
-                height: 28
+                height: 26
                 text: qsTr("FUEL")
                 color: "#c9d6ea"
                 font.pixelSize: 20
@@ -1389,28 +1404,53 @@ Rectangle {
             Text {
                 id: cPrevValue
                 x: 16
-                y: 104
+                y: 126
                 width: 336
-                height: 80
+                height: 64
                 text: qsTr("32,5 L")
                 color: "#ffffff"
-                font.pixelSize: 52
+                font.pixelSize: 46
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 fontSizeMode: Text.Fit
                 minimumPixelSize: 20
             }
+            // Icon picker: BusWrench puts one square per icon inside iconPickArea
+            Rectangle {
+                x: 0
+                y: 202
+                width: 368
+                height: 1
+                color: "#1b3050"
+            }
             Text {
                 x: 16
-                y: 210
+                y: 212
                 width: 336
-                height: 80
-                text: qsTr("Il valore è quello vero del sensore. L'aspetto del display lo disegni in SquareLine: qui vedi solo come escono i testi.")
+                height: 16
+                text: qsTr("Icona")
+                color: "#8fa3bf"
+                font.pixelSize: 12
+                font.bold: true
+            }
+            Item {
+                id: iconPickArea
+                x: 16
+                y: 234
+                width: 336
+                height: 108
+            }
+            Text {
+                id: cIconNote
+                x: 16
+                y: 350
+                width: 336
+                height: 44
+                text: qsTr("Le icone sono nel firmware della scheda. Si invia con \"Invia alla scheda\", come nome e unità.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
             }
         }
     }

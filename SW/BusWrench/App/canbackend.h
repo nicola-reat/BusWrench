@@ -190,6 +190,7 @@ private:
         int kbpsNext = -1;         // bus speed saved in the board, kbit/s (used from the next boot);
         // 0 = the firmware of the board does not have this parameter
         int brightness = -1;       // display backlight, percent (0 = parameter not supported)
+        int icon = -1;             // icon ID (-1 = not read yet, -2 = parameter not supported)
         QByteArray nameBytes = QByteArray(12, '\0');   // the name, 3 pieces of 4 bytes
         quint8 nameMask = 0;       // bit i = piece i of the name has arrived
         QByteArray unitBytes = QByteArray(4, '\0');    // the unit (4 bytes)
