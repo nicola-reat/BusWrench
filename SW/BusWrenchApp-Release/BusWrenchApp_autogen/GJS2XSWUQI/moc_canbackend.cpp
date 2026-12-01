@@ -76,6 +76,10 @@ template <> constexpr inline auto CanBackend::qt_create_metaobjectdata<qt_meta_t
         "sensorParams",
         "writeText",
         "text",
+        "writeFloatParam",
+        "busIds",
+        "busFrame",
+        "ext",
         "connected",
         "statusTitle",
         "statusDetail",
@@ -168,20 +172,30 @@ template <> constexpr inline auto CanBackend::qt_create_metaobjectdata<qt_meta_t
         QtMocHelpers::MethodData<void(int, int, const QString &)>(36, 2, QMC::AccessPublic, QMetaType::Void, {{
             { QMetaType::Int, 8 }, { QMetaType::Int, 13 }, { QMetaType::QString, 37 },
         }}),
+        // Method 'writeFloatParam'
+        QtMocHelpers::MethodData<void(int, int, double)>(38, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 8 }, { QMetaType::Int, 13 }, { QMetaType::Double, 30 },
+        }}),
+        // Method 'busIds'
+        QtMocHelpers::MethodData<QVariantList() const>(39, 2, QMC::AccessPublic, 0x80000000 | 25),
+        // Method 'busFrame'
+        QtMocHelpers::MethodData<QVariantMap(qint64, bool) const>(40, 2, QMC::AccessPublic, 0x80000000 | 23, {{
+            { QMetaType::LongLong, 5 }, { QMetaType::Bool, 41 },
+        }}),
     };
     QtMocHelpers::UintData qt_properties {
         // property 'connected'
-        QtMocHelpers::PropertyData<bool>(38, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
+        QtMocHelpers::PropertyData<bool>(42, QMetaType::Bool, QMC::DefaultPropertyFlags, 0),
         // property 'statusTitle'
-        QtMocHelpers::PropertyData<QString>(39, QMetaType::QString, QMC::DefaultPropertyFlags, 0),
+        QtMocHelpers::PropertyData<QString>(43, QMetaType::QString, QMC::DefaultPropertyFlags, 0),
         // property 'statusDetail'
-        QtMocHelpers::PropertyData<QString>(40, QMetaType::QString, QMC::DefaultPropertyFlags, 0),
+        QtMocHelpers::PropertyData<QString>(44, QMetaType::QString, QMC::DefaultPropertyFlags, 0),
         // property 'rxCount'
-        QtMocHelpers::PropertyData<int>(41, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
+        QtMocHelpers::PropertyData<int>(45, QMetaType::Int, QMC::DefaultPropertyFlags, 1),
         // property 'lastFrame'
-        QtMocHelpers::PropertyData<QString>(42, QMetaType::QString, QMC::DefaultPropertyFlags, 1),
+        QtMocHelpers::PropertyData<QString>(46, QMetaType::QString, QMC::DefaultPropertyFlags, 1),
         // property 'devices'
-        QtMocHelpers::PropertyData<DeviceModel*>(43, 0x80000000 | 44, QMC::DefaultPropertyFlags | QMC::EnumOrFlag | QMC::Constant),
+        QtMocHelpers::PropertyData<DeviceModel*>(47, 0x80000000 | 48, QMC::DefaultPropertyFlags | QMC::EnumOrFlag | QMC::Constant),
     };
     QtMocHelpers::UintData qt_enums {
     };
@@ -229,6 +243,11 @@ void CanBackend::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
         case 21: { QVariantMap _r = _t->sensorParams((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])));
             if (_a[0]) *reinterpret_cast<QVariantMap*>(_a[0]) = std::move(_r); }  break;
         case 22: _t->writeText((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[3]))); break;
+        case 23: _t->writeFloatParam((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<int>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<double>>(_a[3]))); break;
+        case 24: { QVariantList _r = _t->busIds();
+            if (_a[0]) *reinterpret_cast<QVariantList*>(_a[0]) = std::move(_r); }  break;
+        case 25: { QVariantMap _r = _t->busFrame((*reinterpret_cast<std::add_pointer_t<qint64>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<bool>>(_a[2])));
+            if (_a[0]) *reinterpret_cast<QVariantMap*>(_a[0]) = std::move(_r); }  break;
         default: ;
         }
     }
@@ -286,14 +305,14 @@ int CanBackend::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 23)
+        if (_id < 26)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 23;
+        _id -= 26;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 23)
+        if (_id < 26)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 23;
+        _id -= 26;
     }
     if (_c == QMetaObject::ReadProperty || _c == QMetaObject::WriteProperty
             || _c == QMetaObject::ResetProperty || _c == QMetaObject::BindableProperty

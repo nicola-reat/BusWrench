@@ -1,6 +1,7 @@
 #include "appsettings.h"
 
 #include <QSettings>
+#include <QLocale>
 
 AppSettings::AppSettings(QObject *parent)
     : QObject(parent)
@@ -9,6 +10,13 @@ AppSettings::AppSettings(QObject *parent)
     QSettings s;
     m_bitrate = s.value("can/bitrate", 500).toInt();
     m_autoRescan = s.value("update/autoRescan", true).toBool();
+
+    // Language: the saved one, or the one of Windows the first time
+    // (Italian if Windows is in Italian, English for everything else).
+    const QString windowsLang = QLocale::system().language() == QLocale::Italian
+                                ? QStringLiteral("it") : QStringLiteral("en");
+    const QString lang = s.value("ui/language", windowsLang).toString();
+    m_language = (lang == QStringLiteral("it")) ? lang : QStringLiteral("en");
 }
 
 void AppSettings::setBitrate(int kbit)
@@ -30,4 +38,16 @@ void AppSettings::setAutoRescan(bool on)
     m_autoRescan = on;
     QSettings().setValue("update/autoRescan", m_autoRescan);
     emit autoRescanChanged();
+}
+
+void AppSettings::setLanguage(const QString &lang)
+{
+    // Only the languages offered in the Settings page are accepted.
+    if (lang != QStringLiteral("en") && lang != QStringLiteral("it"))
+        return;
+    if (lang == m_language)
+        return;
+    m_language = lang;
+    QSettings().setValue("ui/language", m_language);
+    emit languageChanged();
 }

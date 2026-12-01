@@ -8,7 +8,7 @@
                         {
                             "codegenResult": 2,
                             "column": 26,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "onJsonObjectChanged",
                             "line": 55,
                             "message": "Cannot generate efficient code for iterator on non-list type"

@@ -10,7 +10,7 @@
                             "column": 23,
                             "durationMicroseconds": 0,
                             "functionName": "fillMode",
-                            "line": 129,
+                            "line": 133,
                             "message": ""
                         },
                         {
@@ -18,7 +18,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 188,
+                            "line": 192,
                             "message": ""
                         },
                         {
@@ -26,7 +26,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 208,
+                            "line": 212,
                             "message": ""
                         },
                         {
@@ -34,31 +34,31 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 209,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 203,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
                             "line": 213,
                             "message": ""
                         },
                         {
                             "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 207,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 217,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 232,
+                            "line": 236,
                             "message": ""
                         },
                         {
@@ -66,31 +66,31 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 233,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 227,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
                             "line": 237,
                             "message": ""
                         },
                         {
                             "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 231,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 241,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 256,
+                            "line": 260,
                             "message": ""
                         },
                         {
@@ -98,23 +98,23 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 257,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 251,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
                             "line": 261,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 255,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 265,
                             "message": ""
                         },
                         {
@@ -122,7 +122,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 275,
+                            "line": 279,
                             "message": ""
                         },
                         {
@@ -130,7 +130,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 276,
+                            "line": 280,
                             "message": ""
                         },
                         {
@@ -138,7 +138,7 @@
                             "column": 34,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 294,
+                            "line": 298,
                             "message": ""
                         },
                         {
@@ -146,31 +146,23 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 295,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 289,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 27,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
                             "line": 299,
                             "message": ""
                         },
                         {
                             "codegenResult": 0,
-                            "column": 32,
+                            "column": 27,
                             "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 331,
+                            "functionName": "fill",
+                            "line": 293,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 27,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 303,
                             "message": ""
                         },
                         {
@@ -178,7 +170,15 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 363,
+                            "line": 335,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 32,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 367,
                             "message": ""
                         },
                         {
@@ -186,7 +186,7 @@
                             "column": 20,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 394,
+                            "line": 398,
                             "message": ""
                         },
                         {
@@ -194,7 +194,7 @@
                             "column": 32,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 395,
+                            "line": 399,
                             "message": ""
                         },
                         {
@@ -202,7 +202,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 428,
+                            "line": 432,
                             "message": ""
                         },
                         {
@@ -210,7 +210,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 429,
+                            "line": 433,
                             "message": ""
                         },
                         {
@@ -218,7 +218,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 441,
+                            "line": 445,
                             "message": ""
                         },
                         {
@@ -226,7 +226,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 442,
+                            "line": 446,
                             "message": ""
                         },
                         {
@@ -234,7 +234,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 454,
+                            "line": 458,
                             "message": ""
                         },
                         {
@@ -242,7 +242,7 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 455,
+                            "line": 459,
                             "message": ""
                         },
                         {
@@ -250,7 +250,7 @@
                             "column": 30,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 467,
+                            "line": 471,
                             "message": ""
                         },
                         {
@@ -258,7 +258,23 @@
                             "column": 28,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 468,
+                            "line": 472,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 30,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 513,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 28,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 514,
                             "message": ""
                         },
                         {
@@ -266,7 +282,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 536,
+                            "line": 571,
                             "message": ""
                         },
                         {
@@ -274,119 +290,15 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 546,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 36,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 547,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 36,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 559,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 38,
-                            "durationMicroseconds": 0,
-                            "functionName": "horizontalAlignment",
-                            "line": 569,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 36,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 570,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 38,
-                            "durationMicroseconds": 0,
-                            "functionName": "horizontalAlignment",
-                            "line": 580,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 36,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
                             "line": 581,
                             "message": ""
                         },
                         {
                             "codegenResult": 0,
-                            "column": 42,
-                            "durationMicroseconds": 0,
-                            "functionName": "horizontalAlignment",
-                            "line": 608,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 40,
+                            "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 609,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 603,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 613,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 42,
-                            "durationMicroseconds": 0,
-                            "functionName": "horizontalAlignment",
-                            "line": 634,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 40,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 635,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 629,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 639,
+                            "line": 582,
                             "message": ""
                         },
                         {
@@ -394,7 +306,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 671,
+                            "line": 594,
                             "message": ""
                         },
                         {
@@ -402,7 +314,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 684,
+                            "line": 604,
                             "message": ""
                         },
                         {
@@ -410,7 +322,103 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 685,
+                            "line": 605,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 38,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 615,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 616,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 42,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 643,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 40,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 644,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 638,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 648,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 42,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 669,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 40,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 670,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 664,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 674,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 706,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 38,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 719,
                             "message": ""
                         },
                         {
@@ -423,34 +431,10 @@
                         },
                         {
                             "codegenResult": 0,
-                            "column": 39,
-                            "durationMicroseconds": 0,
-                            "functionName": "inputMethodHints",
-                            "line": 743,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 40,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 744,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 40,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 754,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 768,
+                            "line": 755,
                             "message": ""
                         },
                         {
@@ -458,7 +442,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "inputMethodHints",
-                            "line": 791,
+                            "line": 778,
                             "message": ""
                         },
                         {
@@ -466,7 +450,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 792,
+                            "line": 779,
                             "message": ""
                         },
                         {
@@ -474,7 +458,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 802,
+                            "line": 789,
                             "message": ""
                         },
                         {
@@ -482,7 +466,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 816,
+                            "line": 803,
                             "message": ""
                         },
                         {
@@ -490,7 +474,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "inputMethodHints",
-                            "line": 839,
+                            "line": 826,
                             "message": ""
                         },
                         {
@@ -498,7 +482,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 840,
+                            "line": 827,
                             "message": ""
                         },
                         {
@@ -506,7 +490,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 850,
+                            "line": 837,
                             "message": ""
                         },
                         {
@@ -514,15 +498,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 889,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 36,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 965,
+                            "line": 851,
                             "message": ""
                         },
                         {
@@ -530,7 +506,47 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "inputMethodHints",
-                            "line": 988,
+                            "line": 874,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 40,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 875,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 40,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 885,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 924,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 1000,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 39,
+                            "durationMicroseconds": 0,
+                            "functionName": "inputMethodHints",
+                            "line": 1023,
                             "message": ""
                         },
                         {
@@ -538,7 +554,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 989,
+                            "line": 1024,
                             "message": ""
                         },
                         {
@@ -546,7 +562,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 990,
+                            "line": 1025,
                             "message": ""
                         },
                         {
@@ -554,7 +570,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1001,
+                            "line": 1036,
                             "message": ""
                         },
                         {
@@ -562,7 +578,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1012,
+                            "line": 1047,
                             "message": ""
                         },
                         {
@@ -570,7 +586,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1052,
+                            "line": 1087,
                             "message": ""
                         },
                         {
@@ -578,7 +594,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1088,
+                            "line": 1123,
                             "message": ""
                         },
                         {
@@ -586,7 +602,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1099,
+                            "line": 1134,
                             "message": ""
                         },
                         {
@@ -594,7 +610,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1135,
+                            "line": 1170,
                             "message": ""
                         },
                         {
@@ -602,7 +618,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1146,
+                            "line": 1181,
                             "message": ""
                         },
                         {
@@ -610,7 +626,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1183,
+                            "line": 1218,
                             "message": ""
                         },
                         {
@@ -618,7 +634,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1184,
+                            "line": 1219,
                             "message": ""
                         },
                         {
@@ -626,7 +642,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1178,
+                            "line": 1213,
                             "message": ""
                         },
                         {
@@ -634,7 +650,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1188,
+                            "line": 1223,
                             "message": ""
                         },
                         {
@@ -642,7 +658,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1206,
+                            "line": 1241,
                             "message": ""
                         },
                         {
@@ -650,7 +666,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1207,
+                            "line": 1242,
                             "message": ""
                         },
                         {
@@ -658,7 +674,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1201,
+                            "line": 1236,
                             "message": ""
                         },
                         {
@@ -666,7 +682,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1211,
+                            "line": 1246,
                             "message": ""
                         },
                         {
@@ -674,7 +690,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1229,
+                            "line": 1264,
                             "message": ""
                         },
                         {
@@ -682,7 +698,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1230,
+                            "line": 1265,
                             "message": ""
                         },
                         {
@@ -690,7 +706,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1224,
+                            "line": 1259,
                             "message": ""
                         },
                         {
@@ -698,7 +714,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1234,
+                            "line": 1269,
                             "message": ""
                         },
                         {
@@ -706,7 +722,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1272,
+                            "line": 1307,
                             "message": ""
                         },
                         {
@@ -714,7 +730,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1273,
+                            "line": 1308,
                             "message": ""
                         },
                         {
@@ -722,7 +738,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1267,
+                            "line": 1302,
                             "message": ""
                         },
                         {
@@ -730,7 +746,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1277,
+                            "line": 1312,
                             "message": ""
                         },
                         {
@@ -738,7 +754,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1295,
+                            "line": 1330,
                             "message": ""
                         },
                         {
@@ -746,7 +762,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1296,
+                            "line": 1331,
                             "message": ""
                         },
                         {
@@ -754,7 +770,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1290,
+                            "line": 1325,
                             "message": ""
                         },
                         {
@@ -762,15 +778,15 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1300,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 36,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
                             "line": 1335,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 36,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 1370,
                             "message": ""
                         },
                         {
@@ -778,7 +794,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1345,
+                            "line": 1380,
                             "message": ""
                         },
                         {
@@ -786,7 +802,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1346,
+                            "line": 1381,
                             "message": ""
                         },
                         {
@@ -794,7 +810,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1376,
+                            "line": 1411,
                             "message": ""
                         },
                         {
@@ -802,7 +818,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "fillMode",
-                            "line": 1386,
+                            "line": 1421,
                             "message": ""
                         },
                         {
@@ -810,7 +826,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1400,
+                            "line": 1435,
                             "message": ""
                         },
                         {
@@ -818,7 +834,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1401,
+                            "line": 1436,
                             "message": ""
                         },
                         {
@@ -826,7 +842,7 @@
                             "column": 24,
                             "durationMicroseconds": 0,
                             "functionName": "elide",
-                            "line": 1402,
+                            "line": 1437,
                             "message": ""
                         },
                         {
@@ -834,7 +850,7 @@
                             "column": 38,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1414,
+                            "line": 1449,
                             "message": ""
                         },
                         {
@@ -842,7 +858,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1415,
+                            "line": 1450,
                             "message": ""
                         },
                         {
@@ -850,7 +866,7 @@
                             "column": 31,
                             "durationMicroseconds": 0,
                             "functionName": "fontSizeMode",
-                            "line": 1416,
+                            "line": 1451,
                             "message": ""
                         },
                         {
@@ -858,7 +874,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1453,
+                            "line": 1488,
                             "message": ""
                         },
                         {
@@ -866,7 +882,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1491,
+                            "line": 1526,
                             "message": ""
                         },
                         {
@@ -874,7 +890,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1526,
+                            "line": 1561,
                             "message": ""
                         },
                         {
@@ -882,7 +898,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1544,
+                            "line": 1579,
                             "message": ""
                         },
                         {
@@ -890,7 +906,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1545,
+                            "line": 1580,
                             "message": ""
                         },
                         {
@@ -898,7 +914,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1539,
+                            "line": 1574,
                             "message": ""
                         },
                         {
@@ -906,7 +922,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1549,
+                            "line": 1584,
                             "message": ""
                         },
                         {
@@ -914,38 +930,6 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1560,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 42,
-                            "durationMicroseconds": 0,
-                            "functionName": "horizontalAlignment",
-                            "line": 1590,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 40,
-                            "durationMicroseconds": 0,
-                            "functionName": "verticalAlignment",
-                            "line": 1591,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 1585,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
                             "line": 1595,
                             "message": ""
                         },
@@ -954,7 +938,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1615,
+                            "line": 1625,
                             "message": ""
                         },
                         {
@@ -962,15 +946,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1616,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 1610,
+                            "line": 1626,
                             "message": ""
                         },
                         {
@@ -983,10 +959,18 @@
                         },
                         {
                             "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 1630,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1640,
+                            "line": 1650,
                             "message": ""
                         },
                         {
@@ -994,15 +978,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1641,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 1635,
+                            "line": 1651,
                             "message": ""
                         },
                         {
@@ -1015,10 +991,18 @@
                         },
                         {
                             "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 1655,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1665,
+                            "line": 1675,
                             "message": ""
                         },
                         {
@@ -1026,15 +1010,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1666,
-                            "message": ""
-                        },
-                        {
-                            "codegenResult": 0,
-                            "column": 35,
-                            "durationMicroseconds": 0,
-                            "functionName": "fill",
-                            "line": 1660,
+                            "line": 1676,
                             "message": ""
                         },
                         {
@@ -1047,10 +1023,18 @@
                         },
                         {
                             "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 1680,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1688,
+                            "line": 1700,
                             "message": ""
                         },
                         {
@@ -1058,7 +1042,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1689,
+                            "line": 1701,
                             "message": ""
                         },
                         {
@@ -1066,7 +1050,7 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1683,
+                            "line": 1695,
                             "message": ""
                         },
                         {
@@ -1074,7 +1058,39 @@
                             "column": 35,
                             "durationMicroseconds": 0,
                             "functionName": "fill",
-                            "line": 1693,
+                            "line": 1705,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 42,
+                            "durationMicroseconds": 0,
+                            "functionName": "horizontalAlignment",
+                            "line": 1723,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 40,
+                            "durationMicroseconds": 0,
+                            "functionName": "verticalAlignment",
+                            "line": 1724,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 1718,
+                            "message": ""
+                        },
+                        {
+                            "codegenResult": 0,
+                            "column": 35,
+                            "durationMicroseconds": 0,
+                            "functionName": "fill",
+                            "line": 1728,
                             "message": ""
                         },
                         {
@@ -1082,7 +1098,7 @@
                             "column": 27,
                             "durationMicroseconds": 0,
                             "functionName": "wrapMode",
-                            "line": 1705,
+                            "line": 1740,
                             "message": ""
                         },
                         {
@@ -1090,7 +1106,7 @@
                             "column": 39,
                             "durationMicroseconds": 0,
                             "functionName": "inputMethodHints",
-                            "line": 1739,
+                            "line": 1774,
                             "message": ""
                         },
                         {
@@ -1098,7 +1114,7 @@
                             "column": 42,
                             "durationMicroseconds": 0,
                             "functionName": "horizontalAlignment",
-                            "line": 1740,
+                            "line": 1775,
                             "message": ""
                         },
                         {
@@ -1106,7 +1122,7 @@
                             "column": 40,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1741,
+                            "line": 1776,
                             "message": ""
                         },
                         {
@@ -1114,7 +1130,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1752,
+                            "line": 1787,
                             "message": ""
                         },
                         {
@@ -1122,7 +1138,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1811,
+                            "line": 1846,
                             "message": ""
                         },
                         {
@@ -1130,7 +1146,7 @@
                             "column": 36,
                             "durationMicroseconds": 0,
                             "functionName": "verticalAlignment",
-                            "line": 1835,
+                            "line": 1870,
                             "message": ""
                         }
                     ],

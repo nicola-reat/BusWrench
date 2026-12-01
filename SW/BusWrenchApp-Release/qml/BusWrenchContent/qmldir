@@ -12,4 +12,5 @@ PageSettings 1.0 PageSettings.ui.qml
 PageUpdate 1.0 PageUpdate.ui.qml
 Screen01 1.0 Screen01.ui.qml
 PageConfig 1.0 PageConfig.ui.qml
+InputTab 1.0 InputTab.qml
 

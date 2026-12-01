@@ -69,6 +69,14 @@ namespace _qt_qml_BusWrenchContent_PageConfig_ui_0x2e_qml {
         reinterpret_cast<const QV4::CompiledData::Unit*>(&qmlData), &aotBuiltFunctions[0], &validateLookupSignatures
     };
 }
+namespace _qt_qml_BusWrenchContent_InputTab_qml { 
+    extern bool validateLookupSignatures(QQmlEngine *engine, QV4::CompiledData::CompilationUnit *cu);
+    extern const unsigned char qmlData[];
+    extern const QQmlPrivate::AOTCompiledFunction aotBuiltFunctions[];
+    const QQmlPrivate::CachedQmlUnit unit = {
+        reinterpret_cast<const QV4::CompiledData::Unit*>(&qmlData), &aotBuiltFunctions[0], &validateLookupSignatures
+    };
+}
 
 }
 namespace {
@@ -91,6 +99,7 @@ Registry::Registry() {
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/BusWrenchContent/PageUpdate.ui.qml"), &QmlCacheGeneratedCode::_qt_qml_BusWrenchContent_PageUpdate_ui_0x2e_qml::unit);
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/BusWrenchContent/Screen01.ui.qml"), &QmlCacheGeneratedCode::_qt_qml_BusWrenchContent_Screen01_ui_0x2e_qml::unit);
     resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/BusWrenchContent/PageConfig.ui.qml"), &QmlCacheGeneratedCode::_qt_qml_BusWrenchContent_PageConfig_ui_0x2e_qml::unit);
+    resourcePathToCachedUnit.insert(QStringLiteral("/qt/qml/BusWrenchContent/InputTab.qml"), &QmlCacheGeneratedCode::_qt_qml_BusWrenchContent_InputTab_qml::unit);
     QQmlPrivate::RegisterQmlUnitCacheHook registration;
     registration.structVersion = 0;
     registration.lookupCachedQmlUnit = &lookupCachedUnit;

@@ -118,7 +118,7 @@ Rectangle {
         id: hdrName
         x: 112
         y: 18
-        text: qsTr("Dispositivo")
+        text: qsTr("Device")
         color: "#ffffff"
         font.pixelSize: 26
         font.bold: true
@@ -128,7 +128,7 @@ Rectangle {
         id: hdrSub
         x: 112
         y: 54
-        text: qsTr("Dettagli dispositivo")
+        text: qsTr("Device details")
         color: "#c9d6ea"
         font.pixelSize: 14
     }
@@ -186,7 +186,7 @@ Rectangle {
 
         Text {
             anchors.fill: parent
-            text: qsTr("←  Dispositivi")
+            text: qsTr("←  Devices")
             color: "#ffffff"
             font.pixelSize: 13
             horizontalAlignment: Text.AlignHCenter
@@ -229,7 +229,7 @@ Rectangle {
             x: 40
             y: 7
             height: 20
-            text: qsTr("Identità")
+            text: qsTr("Identity")
             color: "#ffffff"
             font.pixelSize: 14
             font.bold: true
@@ -243,7 +243,7 @@ Rectangle {
             y: 42
             width: 120
             height: 31
-            text: qsTr("Nome")
+            text: qsTr("Name")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -274,7 +274,7 @@ Rectangle {
             y: 73
             width: 120
             height: 31
-            text: qsTr("ID nodo")
+            text: qsTr("Node ID")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -399,7 +399,7 @@ Rectangle {
             y: 197
             width: 120
             height: 31
-            text: qsTr("Compilato il")
+            text: qsTr("Built on")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -514,7 +514,7 @@ Rectangle {
             x: 40
             y: 7
             height: 20
-            text: qsTr("Partizioni flash")
+            text: qsTr("Flash partitions")
             color: "#ffffff"
             font.pixelSize: 14
             font.bold: true
@@ -526,7 +526,7 @@ Rectangle {
              y: 7
              width: 214
              height: 20
-             text: qsTr("8 MB · schema OTA")
+             text: qsTr("8 MB · OTA layout")
              color: "#8fa3bf"
              font.pixelSize: 12
              horizontalAlignment: Text.AlignRight
@@ -596,7 +596,7 @@ Rectangle {
         Text {
             x: 16
             y: 86
-            text: qsTr("Sistema · bootloader, nvs")
+            text: qsTr("System · bootloader, nvs")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -604,7 +604,7 @@ Rectangle {
             id: mapAppLabel
             x: 190
             y: 86
-            text: qsTr("App · 3.5 MB ciascuna")
+            text: qsTr("App · 3.5 MB each")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -613,7 +613,7 @@ Rectangle {
             x: 412
             y: 86
             width: 200
-            text: qsTr("Dati · 0.9 MB")
+            text: qsTr("Data · 0.9 MB")
             color: "#8fa3bf"
             font.pixelSize: 12
             horizontalAlignment: Text.AlignRight
@@ -650,7 +650,7 @@ Rectangle {
                 Text {
                     id: p0TagText
                     anchors.fill: parent
-                    text: qsTr("In esecuzione")
+                    text: qsTr("Running")
                     color: "#22c55e"
                     font.pixelSize: 12
                     font.bold: true
@@ -662,7 +662,7 @@ Rectangle {
                 id: p0Version
                 x: 14
                 y: 40
-                text: qsTr("Versione -")
+                text: qsTr("Version -")
                 color: "#c9d6ea"
                 font.pixelSize: 13
             }
@@ -670,7 +670,7 @@ Rectangle {
                 id: p0Addr
                 x: 14
                 y: 62
-                text: qsTr("Indirizzo -")
+                text: qsTr("Address -")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -693,7 +693,7 @@ Rectangle {
                 id: p0Used
                 x: 14
                 y: 94
-                text: qsTr("Occupata: -")
+                text: qsTr("Used: -")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -730,7 +730,7 @@ Rectangle {
                 Text {
                     id: p1TagText
                     anchors.fill: parent
-                    text: qsTr("Precedente")
+                    text: qsTr("Previous")
                     color: "#c9d6ea"
                     font.pixelSize: 12
                     font.bold: true
@@ -742,7 +742,7 @@ Rectangle {
                 id: p1Version
                 x: 14
                 y: 40
-                text: qsTr("Versione -")
+                text: qsTr("Version -")
                 color: "#c9d6ea"
                 font.pixelSize: 13
             }
@@ -750,7 +750,7 @@ Rectangle {
                 id: p1Addr
                 x: 14
                 y: 62
-                text: qsTr("Indirizzo -")
+                text: qsTr("Address -")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -773,7 +773,7 @@ Rectangle {
                 id: p1Used
                 x: 14
                 y: 94
-                text: qsTr("Occupata: -")
+                text: qsTr("Used: -")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -784,7 +784,7 @@ Rectangle {
             x: 16
             y: 254
             width: 596
-            text: qsTr("Dati letti dalla scheda")
+            text: qsTr("Data read from the board")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -820,7 +820,7 @@ Rectangle {
             x: 40
             y: 7
             height: 20
-            text: qsTr("Stato e bus")
+            text: qsTr("State and bus")
             color: "#ffffff"
             font.pixelSize: 14
             font.bold: true
@@ -832,7 +832,7 @@ Rectangle {
             y: 42
             width: 140
             height: 31
-            text: qsTr("Ultimo contatto")
+            text: qsTr("Last contact")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -863,7 +863,7 @@ Rectangle {
             y: 73
             width: 140
             height: 31
-            text: qsTr("Frame ricevuti")
+            text: qsTr("Frames received")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -925,7 +925,7 @@ Rectangle {
             y: 135
             width: 140
             height: 31
-            text: qsTr("Motivo ultimo reset")
+            text: qsTr("Reason of the last reset")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -956,7 +956,7 @@ Rectangle {
             y: 166
             width: 160
             height: 31
-            text: qsTr("Errori CAN (TX / RX)")
+            text: qsTr("CAN errors (TX / RX)")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -987,7 +987,7 @@ Rectangle {
             y: 197
             width: 140
             height: 31
-            text: qsTr("Temperatura chip")
+            text: qsTr("Chip temperature")
             color: "#8fa3bf"
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
@@ -1038,7 +1038,7 @@ Rectangle {
             x: 40
             y: 7
             height: 20
-            text: qsTr("Azioni")
+            text: qsTr("Actions")
             color: "#ffffff"
             font.pixelSize: 14
             font.bold: true
@@ -1059,7 +1059,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 12
-                text: qsTr("Aggiorna firmware")
+                text: qsTr("Update firmware")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1069,7 +1069,7 @@ Rectangle {
                 y: 34
                 width: 162
                 height: 50
-                text: qsTr("Apre la pagina Aggiornamento per questa scheda.")
+                text: qsTr("Opens the Update page for this board.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1093,7 +1093,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 12
-                text: qsTr("Riavvia scheda")
+                text: qsTr("Restart board")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1103,7 +1103,7 @@ Rectangle {
                 y: 34
                 width: 162
                 height: 50
-                text: qsTr("Riavvio software. La scheda torna online in pochi secondi.")
+                text: qsTr("Software restart. The board is back online in a few seconds.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1127,7 +1127,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 12
-                text: qsTr("Identifica scheda")
+                text: qsTr("Identify board")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1137,7 +1137,7 @@ Rectangle {
                 y: 34
                 width: 162
                 height: 50
-                text: qsTr("Fa lampeggiare lo schermo per riconoscerla tra più schede.")
+                text: qsTr("Blinks the screen to find it among several boards.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1161,7 +1161,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 12
-                text: qsTr("Versione precedente")
+                text: qsTr("Previous version")
                 color: "#f5a524"
                 font.pixelSize: 14
                 font.bold: true
@@ -1171,7 +1171,7 @@ Rectangle {
                 y: 34
                 width: 162
                 height: 50
-                text: qsTr("Riavvia sull'altra partizione senza riscrivere la flash.")
+                text: qsTr("Restarts on the other partition without writing the flash.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1195,7 +1195,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 12
-                text: qsTr("Entra in bootloader")
+                text: qsTr("Enter bootloader")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1205,7 +1205,7 @@ Rectangle {
                 y: 34
                 width: 162
                 height: 50
-                text: qsTr("Solo STM32. L'ESP32 si aggiorna direttamente via OTA.")
+                text: qsTr("STM32 only. The ESP32 is updated directly over OTA.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1229,7 +1229,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 12
-                text: qsTr("Copia UID")
+                text: qsTr("Copy UID")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1239,7 +1239,7 @@ Rectangle {
                 y: 34
                 width: 162
                 height: 50
-                text: qsTr("Copia negli appunti l'identificativo della scheda.")
+                text: qsTr("Copies the identifier of the board to the clipboard.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap

@@ -152,7 +152,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 2000,
                             "functionName": "constructRoundedPolygonPath",
                             "line": 355,
                             "message": "Cannot load property sideCount from StarItem."

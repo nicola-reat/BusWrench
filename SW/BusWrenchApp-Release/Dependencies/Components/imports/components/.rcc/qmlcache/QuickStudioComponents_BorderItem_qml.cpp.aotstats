@@ -176,7 +176,7 @@
                         {
                             "codegenResult": 0,
                             "column": 5,
-                            "durationMicroseconds": 11000,
+                            "durationMicroseconds": 23000,
                             "functionName": "calculateIndependentRadii",
                             "line": 329,
                             "message": ""
@@ -216,7 +216,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "constructBorderItem",
                             "line": 437,
                             "message": "Type call to method createQmlObject, returning QObject does not have a property x for writing"
@@ -224,7 +224,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "clearPathElements",
                             "line": 529,
                             "message": "Cannot generate efficient code for LoadElement with non-numeric argument"

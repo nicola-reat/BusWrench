@@ -1,6 +1,7 @@
 C:/Git/BusWrench/SW/BusWrenchApp-Release/BusWrenchApp_autogen/GJS2XSWUQI/moc_appsettings.cpp: C:/Git/BusWrench/SW/BusWrench/App/appsettings.h \
   C:/Git/BusWrench/SW/BusWrenchApp-Release/BusWrenchApp_autogen/moc_predefs.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/QObject \
+  C:/Qt/6.12.0/mingw_64/include/QtCore/QString \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q17memory.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q20bit.h \
   C:/Qt/6.12.0/mingw_64/include/QtCore/q20functional.h \

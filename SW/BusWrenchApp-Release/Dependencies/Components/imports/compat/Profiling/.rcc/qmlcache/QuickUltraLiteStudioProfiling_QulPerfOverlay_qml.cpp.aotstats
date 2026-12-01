@@ -8,7 +8,7 @@
                         {
                             "codegenResult": 2,
                             "column": 23,
-                            "durationMicroseconds": 20000,
+                            "durationMicroseconds": 19000,
                             "functionName": "onVisibleChanged",
                             "line": 28,
                             "message": "Cannot load property totalFrames from QulPerf."

@@ -55,7 +55,11 @@ public:
 
     bool busy() const { return m_busy; }
     double progress() const { return m_progress; }
-    QString statusText() const { return m_status; }
+    // m_status is kept in English and translated here, so a change of language
+    // shows at once (see retranslate()).
+    QString statusText() const;
+    // Called when the language changes: QML reads the texts again.
+    void retranslate() { emit statusChanged(); emit fileChanged(); }
     QString etaText() const { return m_eta; }
     QStringList logLines() const { return m_log; }
     int outcome() const { return m_outcome; }

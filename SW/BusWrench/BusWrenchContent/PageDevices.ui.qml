@@ -28,7 +28,7 @@ Item {
         width: 500
         height: 36
         color: "#ffffff"
-        text: qsTr("Dispositivi sulla rete CAN")
+        text: qsTr("Devices on the CAN network")
         font.pixelSize: 24
         verticalAlignment: Text.AlignVCenter
         font.weight: Font.Bold
@@ -41,7 +41,7 @@ Item {
         width: 500
         height: 36
         color: "#c9d6ea"
-        text: qsTr("Scansiona la rete per trovare tutti i dispositivi disponibili")
+        text: qsTr("Scan the network to find all the available devices")
         font.pixelSize: 14
         verticalAlignment: Text.AlignVCenter
         font.weight: Font.Normal
@@ -63,7 +63,7 @@ Item {
             width: 150
             height: 44
             color: "#ffffff"
-            text: qsTr("Scansiona")
+            text: qsTr("Scan")
             font.pixelSize: 15
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -93,7 +93,7 @@ Item {
         width: 300
         height: 22
         color: "#8fa3bf"
-        text: qsTr("3 dispositivi trovati")
+        text: qsTr("3 devices found")
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -299,7 +299,7 @@ Item {
                 width: 324
                 height: 46
                 color: "#ffffff"
-                text: qsTr("Aggiorna Firmware")
+                text: qsTr("Update Firmware")
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -329,7 +329,7 @@ Item {
                 width: 324
                 height: 46
                 color: "#ffffff"
-                text: qsTr("Dettagli")
+                text: qsTr("Details")
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

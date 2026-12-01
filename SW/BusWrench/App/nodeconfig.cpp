@@ -110,13 +110,13 @@ QHash<int, QByteArray> NodeConfig::roleNames() const
     };
 }
 
-// Name of a node ID. If the ID is not known, "Nodo 0xNN" is returned.
+// Name of a node ID. If the ID is not known, "Node 0xNN" is returned.
 QString NodeConfig::nameFor(quint8 id) const
 {
     for (const Node &nd : m_nodes)
         if (nd.id == id)
             return nd.name;
-    return QStringLiteral("Nodo ") + idToText(id);
+    return tr("Node ") + idToText(id);
 }
 
 // Icon file of a node ID. If the ID is not known, the generic chip icon is used.
@@ -148,7 +148,7 @@ QString NodeConfig::save(int row, const QString &name,
     // The name cannot be empty.
     const QString n = name.trimmed();
     if (n.isEmpty())
-        return QStringLiteral("Inserisci un nome");
+        return tr("Enter a name");
 
     // Convert the ID text to a number. Base 0 accepts both "0x45" and "69".
     // Valid IDs are 1..0x7F: the replies of the boards use 0x680 + node ID,
@@ -156,12 +156,12 @@ QString NodeConfig::save(int row, const QString &name,
     bool ok = false;
     const int id = idText.trimmed().toInt(&ok, 0);
     if (!ok || id < 1 || id > 0x7F)
-        return QStringLiteral("ID non valido (da 0x01 a 0x7F)");
+        return tr("ID not valid (0x01 to 0x7F)");
 
     // Two nodes cannot have the same ID (the row being edited is ignored).
     for (int i = 0; i < m_nodes.size(); ++i)
         if (i != row && m_nodes.at(i).id == id)
-            return QStringLiteral("ID già usato da ") + m_nodes.at(i).name;
+            return tr("ID already used by ") + m_nodes.at(i).name;
 
     Node nd;
     nd.id = id;

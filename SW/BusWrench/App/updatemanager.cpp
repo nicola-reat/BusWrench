@@ -157,6 +157,17 @@ void UpdateManager::setBusy(bool busy)
 
 // Changes the status text. NOTE: "outcome" has the same notification signal,
 // so m_outcome must be set BEFORE calling this function.
+// The status in the language chosen by the user. An error is "Error: " plus
+// the reason, so the two parts are translated one by one. A reason with a
+// number inside (e.g. "block 12: too many retries") stays in English.
+QString UpdateManager::statusText() const
+{
+    static const QString err = QStringLiteral("Error: ");
+    if (m_status.startsWith(err))
+        return tr("Error: ") + tr(m_status.mid(err.size()).toUtf8().constData());
+    return tr(m_status.toUtf8().constData());
+}
+
 void UpdateManager::setStatus(const QString &text)
 {
     m_status = text;
@@ -258,14 +269,14 @@ QString UpdateManager::problemFor(int boardChip) const
         return QString();                                   // no file: nothing to check
 
     if (boardChip == 2)                                     // STM32 boards: not supported yet
-        return QStringLiteral("Una scheda STM32 non può usare un firmware ESP32");
+        return tr("An STM32 board cannot use an ESP32 firmware");
 
     if (!m_isEsp)
-        return QStringLiteral("Il file non è un firmware ESP32");
+        return tr("The file is not an ESP32 firmware");
 
     // The image for an ESP32-S3 has the chip number 9 in its header.
     if (boardChip == 1 && m_fileChip != 9)
-        return QStringLiteral("Il file non è per ESP32-S3 (chip %1)").arg(m_fileChip);
+        return tr("The file is not for ESP32-S3 (chip %1)").arg(m_fileChip);
 
     return QString();
 }

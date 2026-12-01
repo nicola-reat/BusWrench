@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/i18n">
+    <file alias="buswrench_it.qm">C:/Git/BusWrench/SW/BusWrenchApp-Release/buswrench_it.qm</file>
+  </qresource>
+</RCC>
+

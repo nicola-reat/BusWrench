@@ -20,7 +20,7 @@ set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY}
     FORCE
 )
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickTimeline ShaderTools SerialBus)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickTimeline ShaderTools SerialBus LinguistTools)
 qt_standard_project_setup()
 
 qt_add_executable(${CMAKE_PROJECT_NAME}
@@ -30,6 +30,14 @@ qt_add_executable(${CMAKE_PROJECT_NAME}
     App/updatemanager.h App/updatemanager.cpp
     App/appsettings.h App/appsettings.cpp
     App/nodeconfig.h App/nodeconfig.cpp
+)
+
+# Italian translation: i18n/buswrench_it.ts is compiled into buswrench_it.qm
+# and built into the program as ":/i18n/buswrench_it.qm" (loaded by main.cpp).
+# The texts written in the code are in English.
+qt_add_translations(${CMAKE_PROJECT_NAME}
+    TS_FILES i18n/buswrench_it.ts
+    RESOURCE_PREFIX "/i18n"
 )
 
 # Windows: no console window in the Release version. In Debug the console stays,

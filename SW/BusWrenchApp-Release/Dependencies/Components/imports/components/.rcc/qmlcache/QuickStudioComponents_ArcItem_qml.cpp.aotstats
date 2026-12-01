@@ -192,7 +192,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 2000,
                             "functionName": "constructArcItem",
                             "line": 334,
                             "message": "Type call to method createQmlObject, returning QObject does not have a property x for writing"
@@ -200,7 +200,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "clearPathElements",
                             "line": 431,
                             "message": "Cannot generate efficient code for LoadElement with non-numeric argument"

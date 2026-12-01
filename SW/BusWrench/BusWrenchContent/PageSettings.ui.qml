@@ -26,6 +26,10 @@ Rectangle {
     property alias autoRescanSwitch: autoRescanSwitch
     property alias autoRescanKnob: autoRescanKnob
     property alias maAutoRescan: maAutoRescan
+    property alias chipEn: chipEn
+    property alias chipIt: chipIt
+    property alias maLangEn: maLangEn
+    property alias maLangIt: maLangIt
     property alias btnApply: btnApply
     property alias maApply: maApply
     property alias nodesArea: nodesArea
@@ -63,7 +67,7 @@ Rectangle {
     Text {
         x: 112
         y: 18
-        text: qsTr("Impostazioni")
+        text: qsTr("Settings")
         color: "#ffffff"
         font.pixelSize: 26
         font.bold: true
@@ -72,7 +76,7 @@ Rectangle {
     Text {
         x: 112
         y: 54
-        text: qsTr("Configura la comunicazione CAN e i nodi conosciuti della rete")
+        text: qsTr("Set up the CAN communication and the known nodes of the network")
         color: "#c9d6ea"
         font.pixelSize: 14
     }
@@ -117,7 +121,7 @@ Rectangle {
             x: 46
             y: 7
             height: 20
-            text: qsTr("Connessione CAN")
+            text: qsTr("CAN connection")
             color: "#ffffff"
             font.pixelSize: 14
             font.bold: true
@@ -128,7 +132,7 @@ Rectangle {
         Text {
             x: 16
             y: 52
-            text: qsTr("Adattatore")
+            text: qsTr("Adapter")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -158,7 +162,7 @@ Rectangle {
         Text {
             x: 16
             y: 128
-            text: qsTr("Velocità (kbit/s)")
+            text: qsTr("Speed (kbit/s)")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -280,7 +284,7 @@ Rectangle {
                 y: 8
                 width: 304
                 height: 48
-                text: qsTr("Deve essere uguale a quella delle schede. Per cambiare la velocità di una scheda: Configurazione, scheda CAN.")
+                text: qsTr("It must be the same as the boards. To change the speed of a board: Configuration, CAN tab.")
                 color: "#f3d9a4"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -301,14 +305,14 @@ Rectangle {
         Text {
             x: 16
             y: 300
-            text: qsTr("Scansione dopo l'aggiornamento")
+            text: qsTr("Scan after the update")
             color: "#ffffff"
             font.pixelSize: 14
         }
         Text {
             x: 16
             y: 322
-            text: qsTr("Aggiorna le card dopo il riavvio")
+            text: qsTr("Refresh the cards after the restart")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -336,6 +340,83 @@ Rectangle {
             }
         }
 
+        // Separator
+        Rectangle {
+            x: 16
+            y: 360
+            width: 328
+            height: 1
+            color: "#1b3050"
+        }
+
+        // Language of the program: the names are always in their own language
+        Text {
+            x: 16
+            y: 376
+            text: qsTr("Language")
+            color: "#ffffff"
+            font.pixelSize: 14
+        }
+        Rectangle {
+            id: chipEn
+            x: 16
+            y: 400
+            width: 158
+            height: 40
+            radius: 8
+            color: "#0e2a52"
+            border.color: "#1e7bff"
+            border.width: 1
+
+            Text {
+                anchors.fill: parent
+                text: "English"
+                color: "#ffffff"
+                font.pixelSize: 14
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea {
+                id: maLangEn
+                anchors.fill: parent
+            }
+        }
+        Rectangle {
+            id: chipIt
+            x: 186
+            y: 400
+            width: 158
+            height: 40
+            radius: 8
+            color: "#0a1830"
+            border.color: "#2a4570"
+            border.width: 1
+
+            Text {
+                anchors.fill: parent
+                text: "Italiano"
+                color: "#ffffff"
+                font.pixelSize: 14
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea {
+                id: maLangIt
+                anchors.fill: parent
+            }
+        }
+        Text {
+            x: 16
+            y: 448
+            width: 328
+            text: qsTr("The texts change at once, no restart needed.")
+            color: "#8fa3bf"
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
+        }
+
         // Apply button
         Rectangle {
             id: btnApply
@@ -348,7 +429,7 @@ Rectangle {
 
             Text {
                 anchors.fill: parent
-                text: qsTr("Applica e riconnetti")
+                text: qsTr("Apply and reconnect")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -394,7 +475,7 @@ Rectangle {
             x: 46
             y: 7
             height: 20
-            text: qsTr("Nodi conosciuti")
+            text: qsTr("Known nodes")
             color: "#ffffff"
             font.pixelSize: 14
             font.bold: true
@@ -424,7 +505,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 14
-                text: qsTr("Modifica nodo")
+                text: qsTr("Edit node")
                 color: "#c9d6ea"
                 font.pixelSize: 13
                 font.bold: true
@@ -434,7 +515,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 40
-                text: qsTr("Nome")
+                text: qsTr("Name")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -465,7 +546,7 @@ Rectangle {
             Text {
                 x: 412
                 y: 40
-                text: qsTr("ID nodo")
+                text: qsTr("Node ID")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -497,7 +578,7 @@ Rectangle {
             Text {
                 x: 14
                 y: 106
-                text: qsTr("Icona")
+                text: qsTr("Icon")
                 color: "#8fa3bf"
                 font.pixelSize: 12
             }
@@ -506,7 +587,7 @@ Rectangle {
                 x: 372
                 y: 106
                 width: 150
-                text: qsTr("Apri cartella icone")
+                text: qsTr("Open icon folder")
                 color: "#1e7bff"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignRight
@@ -536,7 +617,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("Salva")
+                    text: qsTr("Save")
                     color: "#ffffff"
                     font.pixelSize: 14
                     font.bold: true
@@ -562,7 +643,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("+ Aggiungi nodo")
+                    text: qsTr("+ Add node")
                     color: "#ffffff"
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -587,7 +668,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("Elimina")
+                    text: qsTr("Delete")
                     color: "#f87171"
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter

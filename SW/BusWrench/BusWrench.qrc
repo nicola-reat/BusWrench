@@ -9,6 +9,16 @@
         <file>BusWrenchContent/DeviceCard.ui.qml</file>
         <file>BusWrenchContent/images/buswrench-icon.svg</file>
         <file>BusWrenchContent/images/circuit-board-White.svg</file>
+        <file>BusWrenchContent/images/gauge/00_fuel.png</file>
+        <file>BusWrenchContent/images/gauge/01_oil.png</file>
+        <file>BusWrenchContent/images/gauge/02_coolant_temp.png</file>
+        <file>BusWrenchContent/images/gauge/03_oil_temp.png</file>
+        <file>BusWrenchContent/images/gauge/04_temperature.png</file>
+        <file>BusWrenchContent/images/gauge/05_pressure.png</file>
+        <file>BusWrenchContent/images/gauge/06_battery.png</file>
+        <file>BusWrenchContent/images/gauge/07_turbo.png</file>
+        <file>BusWrenchContent/images/gauge/08_brake_temp.png</file>
+        <file>BusWrenchContent/images/gauge/09_engine.png</file>
         <file>BusWrenchContent/images/ico_chevron-right.svg</file>
         <file>BusWrenchContent/images/ico_circle-alert-Orange.svg</file>
         <file>BusWrenchContent/images/ico_circle-check.svg</file>
@@ -34,6 +44,7 @@
         <file>BusWrenchContent/images/ico_update.svg</file>
         <file>BusWrenchContent/images/ico_zap - Blu.svg</file>
         <file>BusWrenchContent/images/ico_zap.svg</file>
+        <file>BusWrenchContent/InputTab.ui.qml</file>
         <file>BusWrenchContent/PageConfig.ui.qml</file>
         <file>BusWrenchContent/PageDetails.ui.qml</file>
         <file>BusWrenchContent/PageDevices.ui.qml</file>

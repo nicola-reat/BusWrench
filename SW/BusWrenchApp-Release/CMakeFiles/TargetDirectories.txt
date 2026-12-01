@@ -1,5 +1,9 @@
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp_qmlimportscan.dir
+C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp_lupdate.dir
+C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/update_translations.dir
+C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp_lrelease.dir
+C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/release_translations.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/generate_qmlls_build_ini_file.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/module_BusWrench_aotstats_target.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/module_BusWrenchContent_aotstats_target.dir

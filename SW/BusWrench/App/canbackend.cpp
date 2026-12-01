@@ -7,6 +7,7 @@
 #include <QVariant>       // Generic value type used for device configuration.
 #include <QTimer>         // Periodic adapter detection and reconnection.
 #include <QDateTime>      // SENSOR: time of the last sensor frame.
+#include <cstring>        // std::memcpy: bits of a float
 // Windows API definitions required by PCAN-Basic.
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -38,6 +39,17 @@ constexpr quint8 PAR_SENSOR_PERIOD   = 0x09;   // period of the sensor frame, ms
 constexpr quint8 PAR_CAN_BITRATE     = 0x0A;   // bus speed, kbit/s, saved at once, used from the next boot
 constexpr quint8 PAR_BRIGHTNESS      = 0x0B;   // display backlight, percent (5..100)
 constexpr quint8 PAR_ICON            = 0x0C;   // icon above the name, ID of the icons built into the firmware
+constexpr quint8 PAR_MAIN_VALUE      = 0x0D;   // big number: 0 = percent, 1 = value
+constexpr quint8 PAR_PEAK_MODE       = 0x0E;   // peak on the display: 0 none, 1 max, 2 min
+constexpr quint8 PAR_INPUT_SOURCE    = 0x40;   // 0 = 0-5 V sensor, 1 = CAN signal
+constexpr quint8 PAR_INPUT_CAN_ID    = 0x41;   // CAN ID, bit 31 = 29-bit ID
+constexpr quint8 PAR_INPUT_LAYOUT    = 0x42;   // start bit, length, flags
+constexpr quint8 PAR_INPUT_FACTOR    = 0x43;   // float
+constexpr quint8 PAR_INPUT_OFFSET    = 0x44;   // float
+constexpr quint8 PAR_INPUT_TIMEOUT   = 0x45;   // ms
+constexpr quint8 PAR_RING_MIN        = 0x46;   // tenths, int32
+constexpr quint8 PAR_RING_MAX        = 0x47;   // tenths, int32
+constexpr quint8 PAR_PEAK            = 0x48;   // read: index 0 lowest, 1 highest; write: reset
 constexpr quint8 PAR_ALARM_ENABLE    = 0x20;   // per alarm (index 0..2)
 constexpr quint8 PAR_ALARM_THRESHOLD = 0x21;
 constexpr quint8 PAR_ALARM_HYST      = 0x22;
@@ -319,10 +331,14 @@ void CanBackend::scan()
 
 // Interprets the frames sent by the nodes: the replies (IDs 0x680..0x6FF)
 // and the sensor values of the gauge boards (IDs 0x501..0x57F).
+// Every data frame also goes to the bus monitor first.
 void CanBackend::handleFrame(const QCanBusFrame &f)
 {
-    if (f.frameType() != QCanBusFrame::DataFrame || f.hasExtendedFrameFormat())
+    if (f.frameType() != QCanBusFrame::DataFrame)
         return;
+    monitorFrame(f);
+    if (f.hasExtendedFrameFormat())
+        return;                                   // our protocol uses 11-bit IDs only
 
     const quint32 id = f.frameId();
 
@@ -425,9 +441,14 @@ void CanBackend::sendAction(int nodeId, int cmd)
 
 // SENSOR: decodes the sensor frame of one node (6 bytes, little endian):
 //   byte 0-1: value in tenths of the unit (200 = 20.0 L), signed 16 bit
+//             (-1 = no valid value)
 //   byte 2-3: voltage at the connector in millivolts
-//   byte 4  : flags: bit0 = sensor fault, bit1 = low alarm, bit2 = high alarm
+//   byte 4  : flags: bit0 = no valid value (sensor fault or no CAN signal),
+//             bit1 = low alarm, bit2 = high alarm, bit3 = very low alarm,
+//             bit4 = no CAN signal
 //   byte 5  : counter 0..255
+// The value can be negative (e.g. a temperature from CAN): whether it is valid
+// is told by bit 0 of the flags, and by -1 for "no value yet" after power on.
 void CanBackend::handleSensorFrame(quint8 node, const QByteArray &p)
 {
     if (p.size() < 6)
@@ -443,7 +464,7 @@ void CanBackend::handleSensorFrame(quint8 node, const QByteArray &p)
     s.lastMs   = QDateTime::currentMSecsSinceEpoch();
 
     // Keep the last 600 values of this node (60 s at 10 frames per second) for the graph.
-    if (s.valueX10 >= 0) {
+    if (!(s.flags & 0x01) && s.valueX10 != -1) {
         QList<double> &h = m_sensorHist[node];
         h.append(s.valueX10 / 10.0);
         if (h.size() > 600)
@@ -464,6 +485,8 @@ QVariantMap CanBackend::sensorInfo(int nodeId) const
     m["mv"]       = s.mv;
     m["volt"]     = s.mv / 1000.0;
     m["fault"]    = (s.flags & 0x01) != 0;
+    m["noSignal"] = (s.flags & 0x10) != 0;
+    m["hasValue"] = s.valid && !(s.flags & 0x01) && s.valueX10 != -1;
     m["flags"]    = int(s.flags);
     m["counter"]  = int(s.counter);
     m["ageMs"]    = s.valid ? (QDateTime::currentMSecsSinceEpoch() - s.lastMs)
@@ -510,6 +533,10 @@ void CanBackend::readSensorParams(int nodeId)
     readParam(nodeId, PAR_CAN_BITRATE);
     readParam(nodeId, PAR_BRIGHTNESS);
     readParam(nodeId, PAR_ICON);
+    readParam(nodeId, PAR_MAIN_VALUE);
+    readParam(nodeId, PAR_PEAK_MODE);
+    for (quint8 p = PAR_INPUT_SOURCE; p <= PAR_RING_MAX; ++p)
+        readParam(nodeId, p);
     readParam(nodeId, PAR_TABLE_N);
 }
 
@@ -558,6 +585,15 @@ void CanBackend::writeText(int nodeId, int param, const QString &text)
         writeParam(nodeId, param, i, v);
     }
 }
+// Writes the 4 bytes of a float (IEEE 754, the format of the ESP32) as the value.
+void CanBackend::writeFloatParam(int nodeId, int param, double value)
+{
+    const float f = float(value);
+    quint32 u = 0;
+    std::memcpy(&u, &f, sizeof u);
+    writeParam(nodeId, param, 0, u);
+}
+
 // Sends a whole table: first every point (the board keeps them aside), then the
 // number of points, which makes the board check and apply the whole table.
 // "points" is a list of {mv: ..., valueX10: ...}, in increasing order of mv.
@@ -634,6 +670,28 @@ void CanBackend::handleParamValue(quint8 node, quint8 param, quint8 index, quint
     case PAR_CAN_BITRATE:     sp.kbpsNext = int(value); break;
     case PAR_BRIGHTNESS:      sp.brightness = int(value); break;
     case PAR_ICON:            sp.icon = int(value); break;
+    case PAR_MAIN_VALUE:      sp.mainValue = int(value); break;
+    case PAR_PEAK_MODE:       sp.peakMode  = int(value); break;
+    case PAR_INPUT_SOURCE:    sp.inSource  = int(value); sp.inputSupported = true; break;
+    case PAR_INPUT_CAN_ID:    sp.inCanId   = qint64(value); break;   // keeps bit 31 positive
+    case PAR_INPUT_LAYOUT:    sp.inLayout  = qint64(value); break;
+    case PAR_INPUT_FACTOR:
+    case PAR_INPUT_OFFSET: {
+        float f = 0;
+        std::memcpy(&f, &value, sizeof f);    // the 4 bytes are a float
+        (param == PAR_INPUT_FACTOR ? sp.inFactor : sp.inOffset) = double(f);
+        break;
+    }
+    case PAR_INPUT_TIMEOUT:   sp.inTimeout = int(value); break;
+    case PAR_RING_MIN:        sp.ringMin   = int(qint32(value)); break;
+    case PAR_RING_MAX:        sp.ringMax   = int(qint32(value)); break;
+    case PAR_PEAK:
+        // Read about once a second while the "Input" tab is open: stored
+        // without signal, the tab reads it with its own timer (a signal would
+        // refill all the fields of the page every second).
+        if (index == 0) sp.peakMin = int(qint32(value));
+        else if (index == 1) sp.peakMax = int(qint32(value));
+        return;
     case PAR_TABLE_N:
         sp.tableN = int(value);
         sp.table.clear();                     // the points are asked again, one by one
@@ -657,6 +715,23 @@ void CanBackend::handleParamAck(quint8 node, quint8 cmd, quint8 param, quint8 st
     // icon parameters and refuses to read them. That is not an error for the user:
     // the value is marked as "not supported" (0, or -2 for the icon, where 0 is a
     // valid ID) and the page disables its controls.
+    // PEAK refused = no valid value yet: the peaks are simply empty.
+    if (cmd == CMD_PARAM_READ && status != 0 && param == PAR_PEAK) {
+        m_params[node].peakMin = QVariant();
+        m_params[node].peakMax = QVariant();
+        return;
+    }
+    // The same for the CAN input and the display options of the new firmware:
+    // an older firmware refuses them and the "Input" tab is disabled.
+    if (cmd == CMD_PARAM_READ && status != 0
+        && (param == PAR_MAIN_VALUE || param == PAR_PEAK_MODE
+            || (param >= PAR_INPUT_SOURCE && param <= PAR_RING_MAX))) {
+        if (param == PAR_INPUT_SOURCE) {
+            m_params[node].inputSupported = false;
+            emit sensorParamsChanged(node);
+        }
+        return;
+    }
     if (cmd == CMD_PARAM_READ && status != 0
         && (param == PAR_CAN_BITRATE || param == PAR_BRIGHTNESS || param == PAR_ICON)) {
         if (param == PAR_CAN_BITRATE)
@@ -692,7 +767,9 @@ void CanBackend::handleParamAck(quint8 node, quint8 cmd, quint8 param, quint8 st
         } else if (param == PAR_ALARM_STARTUP) {
             readParam(node, param);
         }
-        if (param == PAR_SENSOR_PERIOD || param == PAR_BRIGHTNESS || param == PAR_ICON)
+        if (param == PAR_SENSOR_PERIOD || param == PAR_BRIGHTNESS || param == PAR_ICON
+            || param == PAR_MAIN_VALUE || param == PAR_PEAK_MODE
+            || (param >= PAR_INPUT_SOURCE && param <= PAR_RING_MAX))
             readParam(node, param);
     } else if (cmd == CMD_PARAM_RESET) {
         readSensorParams(node);               // factory values: read everything again
@@ -733,6 +810,19 @@ QVariantMap CanBackend::sensorParams(int nodeId) const
     m["alarmDelay"]   = alDelay;
     m["alarmStartup"] = sp.alarmStartup;
     m["periodMs"] = sp.periodMs;
+    m["mainValue"]      = sp.mainValue;
+    m["peakMode"]       = sp.peakMode;
+    m["inputSupported"] = sp.inputSupported;
+    m["inSource"]       = sp.inSource;
+    m["inCanId"]        = sp.inCanId;
+    m["inLayout"]       = sp.inLayout;
+    m["inFactor"]       = sp.inFactor;
+    m["inOffset"]       = sp.inOffset;
+    m["inTimeout"]      = sp.inTimeout;
+    m["ringMin"]        = sp.ringMin;
+    m["ringMax"]        = sp.ringMax;
+    m["peakMin"]        = sp.peakMin;
+    m["peakMax"]        = sp.peakMax;
 
     // The points received so far, in order of point number.
     QVariantList table;
@@ -747,5 +837,79 @@ QVariantMap CanBackend::sensorParams(int nodeId) const
     }
     m["table"] = table;
     m["tableComplete"] = (sp.tableN > 0 && sp.table.size() == sp.tableN);
+    return m;
+}
+
+/* ---------- Bus monitor ---------- */
+
+// Stores the last frame of one ID and the times of its frames of the last second.
+// The frames of the BusWrench protocol (commands, answers, file data) are left
+// out: they are not values that a gauge could show.
+void CanBackend::monitorFrame(const QCanBusFrame &f)
+{
+    const quint32 id  = f.frameId();
+    const bool    ext = f.hasExtendedFrameFormat();
+    if (!ext && id >= 0x600 && id <= 0x7FF)
+        return;
+
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    BusId &b = m_bus[(quint64(ext) << 32) | id];
+    b.id     = id;
+    b.ext    = ext;
+    b.data   = f.payload();
+    b.lastMs = now;
+    b.times.append(now);
+    while (!b.times.isEmpty() && now - b.times.first() > 1000)
+        b.times.removeFirst();                // keep only the last second
+}
+
+// Number of frames of the last second (the list may be old if the ID stopped).
+static int rateOf(const QList<qint64> &times, qint64 now)
+{
+    int n = 0;
+    for (qint64 t : times)
+        if (now - t <= 1000)
+            ++n;
+    return n;
+}
+
+QVariantList CanBackend::busIds() const
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QVariantList list;
+    for (auto it = m_bus.cbegin(); it != m_bus.cend(); ++it) {   // QMap: sorted by key
+        const BusId &b = it.value();
+        if (now - b.lastMs > 5000)
+            continue;                         // not seen for 5 seconds
+        QVariantMap m;
+        m["id"]   = qint64(b.id);
+        m["ext"]  = b.ext;
+        m["text"] = QStringLiteral("0x%1").arg(b.id, b.ext ? 8 : 3, 16, QLatin1Char('0')).toUpper()
+                        .replace(QStringLiteral("0X"), QStringLiteral("0x"));
+        m["hz"]   = rateOf(b.times, now);
+        m["dlc"]  = b.data.size();
+        list.append(m);
+    }
+    return list;
+}
+
+QVariantMap CanBackend::busFrame(qint64 id, bool ext) const
+{
+    QVariantMap m;
+    const auto it = m_bus.constFind((quint64(ext) << 32) | quint32(id));
+    if (id < 0 || it == m_bus.cend()) {
+        m["seen"] = false;
+        return m;
+    }
+    const BusId &b = it.value();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QVariantList bytes;
+    for (char c : b.data)
+        bytes.append(int(quint8(c)));
+    m["seen"]  = true;
+    m["bytes"] = bytes;
+    m["dlc"]   = b.data.size();
+    m["hz"]    = rateOf(b.times, now);
+    m["ageMs"] = now - b.lastMs;
     return m;
 }

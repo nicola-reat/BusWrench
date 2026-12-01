@@ -63,7 +63,7 @@ Item {
         width: 700
         height: 34
         color: "#ffffff"
-        text: qsTr("Aggiornamento Firmware")
+        text: qsTr("Firmware Update")
         font.pixelSize: 26
         verticalAlignment: Text.AlignVCenter
         font.weight: Font.Bold
@@ -76,7 +76,7 @@ Item {
         width: 800
         height: 22
         color: "#c9d6ea"
-        text: qsTr("Seleziona il dispositivo e il file firmware per avviare l’aggiornamento")
+        text: qsTr("Select the device and the firmware file to start the update")
         font.pixelSize: 14
         verticalAlignment: Text.AlignVCenter
         font.weight: Font.Bold
@@ -118,7 +118,7 @@ Item {
             width: 400
             height: 34
             color: "#ffffff"
-            text: qsTr("Dispositivo selezionato")
+            text: qsTr("Selected device")
             font.pixelSize: 14
             verticalAlignment: Text.AlignVCenter
             font.weight: Font.Bold
@@ -241,7 +241,7 @@ Item {
                 width: 112
                 height: 40
                 color: "#ffffff"
-                text: qsTr("Cambia dispositivo")
+                text: qsTr("Change device")
                 font.pixelSize: 13
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
@@ -271,7 +271,7 @@ Item {
             y: 66
             width: 90
             color: "#c9d6ea"
-            text: qsTr("Nodo ID")
+            text: qsTr("Node ID")
             font.pixelSize: 13
         }
 
@@ -353,7 +353,7 @@ Item {
             width: 400
             height: 34
             color: "#ffffff"
-            text: qsTr("Seleziona file firmware")
+            text: qsTr("Select firmware file")
             font.pixelSize: 14
             verticalAlignment: Text.AlignVCenter
             font.weight: Font.Bold
@@ -401,7 +401,7 @@ Item {
                 width: 300
                 height: 20
                 color: "#ffffff"
-                text: qsTr("Trascina qui il file .bin oppure")
+                text: qsTr("Drop the .bin file here or")
                 font.pixelSize: 13
             }
 
@@ -432,7 +432,7 @@ Item {
                     x: 44
                     y: 6
                     color: "#ffffff"
-                    text: qsTr("Sfoglia file...")
+                    text: qsTr("Browse files...")
                     font.pixelSize: 13
                     font.styleName: "Bold"
                 }
@@ -473,7 +473,7 @@ Item {
                 width: 220
                 height: 22
                 color: "#ffffff"
-                text: qsTr("Informazioni file")
+                text: qsTr("File information")
                 font.pixelSize: 14
                 font.styleName: "Bold"
             }
@@ -485,7 +485,7 @@ Item {
                 width: 90
                 height: 16
                 color: "#c9d6ea"
-                text: qsTr("Nome:")
+                text: qsTr("Name:")
                 font.pixelSize: 12
                 font.styleName: "Regular"
             }
@@ -510,7 +510,7 @@ Item {
                 width: 90
                 height: 16
                 color: "#c9d6ea"
-                text: qsTr("Versione:")
+                text: qsTr("Version:")
                 font.pixelSize: 12
                 font.styleName: "Regular"
             }
@@ -535,7 +535,7 @@ Item {
                 width: 90
                 height: 16
                 color: "#c9d6ea"
-                text: qsTr("Dimensione:")
+                text: qsTr("Size:")
                 font.pixelSize: 12
                 font.styleName: "Regular"
             }
@@ -607,7 +607,7 @@ Item {
             width: 400
             height: 34
             color: "#ffffff"
-            text: qsTr("Avvia aggiornamento")
+            text: qsTr("Start update")
             font.pixelSize: 14
             verticalAlignment: Text.AlignVCenter
             font.weight: Font.Bold
@@ -654,7 +654,7 @@ Item {
                 width: 210
                 height: 38
                 color: "#ffffff"
-                text: qsTr("Avvia Aggiornamento")
+                text: qsTr("Start Update")
                 font.pixelSize: 13
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -695,7 +695,7 @@ Item {
             width: 560
             height: 38
             color: "#f5a524"
-            text: qsTr("Durante l’aggiornamento non scollegare il dispositivo e non chiudere l’applicazione")
+            text: qsTr("During the update do not unplug the device and do not close the application")
             font.pixelSize: 13
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
@@ -758,7 +758,7 @@ Item {
             height: 22
             visible: true
             color: "#ffffff"
-            text: qsTr("Stato aggiornamento")
+            text: qsTr("Update status")
             font.pixelSize: 14
             font.styleName: "Bold"
         }
@@ -806,7 +806,7 @@ Item {
             width: 148
             height: 18
             color: "#c9d6ea"
-            text: qsTr("Tempo stimato: --:--")
+            text: qsTr("Estimated time: --:--")
             font.pixelSize: 12
         }
     }
@@ -838,7 +838,7 @@ Item {
             width: 400
             height: 34
             color: "#ffffff"
-            text: qsTr("Log operazioni")
+            text: qsTr("Operation log")
             font.pixelSize: 14
             verticalAlignment: Text.AlignVCenter
             font.weight: Font.Bold

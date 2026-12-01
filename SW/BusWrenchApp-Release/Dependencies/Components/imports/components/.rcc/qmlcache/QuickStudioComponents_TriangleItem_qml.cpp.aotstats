@@ -168,7 +168,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 6000,
+                            "durationMicroseconds": 9000,
                             "functionName": "calc",
                             "line": 374,
                             "message": "Cannot generate efficient code for call to untyped JavaScript function"

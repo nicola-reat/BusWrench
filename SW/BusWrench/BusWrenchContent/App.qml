@@ -82,7 +82,7 @@ Window {
 
     /* ---------- Settings page: CAN speed ---------- */
 
-    // Bitrate selected in the Settings page. It is saved only when "Applica" is clicked.
+    // Bitrate selected in the Settings page. It is saved only when "Apply" is clicked.
     property int pendingBitrate: settings.bitrate
 
     /* ---------- Toast (message at the top right) ---------- */
@@ -119,36 +119,36 @@ Window {
         detail = detailNodeId >= 0 ? can.devices.infoFor(detailNodeId) : ({})
     }
 
-    // "0,4 s fa", "12 s fa", "3 min fa" from a time in milliseconds.
+    // "0.4 s ago", "12 s ago", "3 min ago" from a time in milliseconds.
     function agoText(ms) {
         if (ms < 0) ms = 0
-        if (ms < 10000) return (ms / 1000).toFixed(1).replace(".", ",") + " s fa"
-        if (ms < 60000) return Math.round(ms / 1000) + " s fa"
-        return Math.round(ms / 60000) + " min fa"
+        if (ms < 10000) return qsTr("%1 s ago").arg((ms / 1000).toFixed(1).replace(".", window.decSep))
+        if (ms < 60000) return qsTr("%1 s ago").arg(Math.round(ms / 1000))
+        return qsTr("%1 min ago").arg(Math.round(ms / 60000))
     }
 
     // Two digits: 7 -> "07".
     function pad2(n) { return (n < 10 ? "0" : "") + n }
 
-    // Seconds -> "02:14:09" (with days if more than 24 h: "3 g 02:14:09").
+    // Seconds -> "02:14:09" (with days if more than 24 h: "3 d 02:14:09").
     function uptimeText(sec) {
         var d = Math.floor(sec / 86400)
         var h = Math.floor((sec % 86400) / 3600)
         var m = Math.floor((sec % 3600) / 60)
-        return (d > 0 ? d + " g " : "") + pad2(h) + ":" + pad2(m) + ":" + pad2(sec % 60)
+        return (d > 0 ? qsTr("%1 d ").arg(d) : "") + pad2(h) + ":" + pad2(m) + ":" + pad2(sec % 60)
     }
 
     // Reset code of the protocol -> text.
     function resetText(code) {
         switch (code) {
-        case 1: return qsTr("Accensione")
-        case 2: return qsTr("Reset esterno")
-        case 3: return qsTr("Riavvio software")
-        case 4: return qsTr("Errore (crash)")
+        case 1: return qsTr("Power on")
+        case 2: return qsTr("External reset")
+        case 3: return qsTr("Software restart")
+        case 4: return qsTr("Error (crash)")
         case 5: return qsTr("Watchdog")
-        case 6: return qsTr("Calo di tensione")
-        case 7: return qsTr("Altro")
-        default: return qsTr("Sconosciuto")
+        case 6: return qsTr("Voltage drop")
+        case 7: return qsTr("Other")
+        default: return qsTr("Unknown")
         }
     }
 
@@ -168,27 +168,27 @@ Window {
         var sizeKb = detail["p" + s + "Size"] * 64         // size is in units of 64 KB
         return sizeKb > 0 ? Math.min(1, detail["p" + s + "Used"] / sizeKb) : 0
     }
-    // "Indirizzo 0x110000 · 1,5 MB"
+    // "Address 0x110000 · 1.5 MB"
     function slotAddrText(s) {
-        if (!hasBoardData || !detail["p" + s + "Present"]) return qsTr("Indirizzo -")
+        if (!hasBoardData || !detail["p" + s + "Present"]) return qsTr("Address -")
         var addr = (detail["p" + s + "Addr"] * 65536).toString(16).toUpperCase()
         while (addr.length < 6) addr = "0" + addr
-        var mb = (detail["p" + s + "Size"] * 64 / 1024).toFixed(1).replace(".", ",")
-        return qsTr("Indirizzo 0x") + addr + " · " + mb + " MB"
+        var mb = (detail["p" + s + "Size"] * 64 / 1024).toFixed(1).replace(".", window.decSep)
+        return qsTr("Address 0x") + addr + " · " + mb + " MB"
     }
-    // "Occupata: 812 KB (53%)"
+    // "Used: 812 KB (53%)"
     function slotUsedText(s) {
-        if (!slotValid(s)) return qsTr("Occupata: -")
-        return qsTr("Occupata: ") + detail["p" + s + "Used"] + " KB ("
+        if (!slotValid(s)) return qsTr("Used: -")
+        return qsTr("Used: ") + detail["p" + s + "Used"] + " KB ("
                + Math.round(slotUsedPct(s) * 100) + "%)"
     }
     // Text of the tag at the top of a slot.
     function slotTagText(s) {
-        if (slotRunning(s)) return qsTr("In esecuzione")
-        return slotValid(s) ? qsTr("Precedente") : qsTr("Vuota")
+        if (slotRunning(s)) return qsTr("Running")
+        return slotValid(s) ? qsTr("Previous") : qsTr("Empty")
     }
 
-    // ---- Map of the flash (panel "Partizioni flash") ----
+    // ---- Map of the flash (panel "Flash partitions") ----
 
     // Number from the board data (0 if it is missing).
     function num(name) { return detail[name] || 0 }
@@ -212,8 +212,8 @@ Window {
                                                num("p1Addr") + num("p1Size"))
     readonly property int dataUnits: num("flashMb") * 16 - dataStartU
 
-    // Units of 64 KB -> "3,5" (megabytes).
-    function mbText(units) { return (units * 64 / 1024).toFixed(1).replace(".", ",") }
+    // Units of 64 KB -> "3.5" (megabytes).
+    function mbText(units) { return (units * 64 / 1024).toFixed(1).replace(".", window.decSep) }
 
     // ---- Actions on the board (reboot, identify, rollback) ----
 
@@ -296,7 +296,7 @@ Window {
     // ("0x45" -> 69), or -1 if no card is selected.
     readonly property int cfgNode: selectedCard ? parseInt(selectedCard.nodeId) : -1
 
-    // Selected tab: 0 Sensor, 1 Display, 2 Alarms, 3 CAN, 4 System.
+    // Selected tab: 0 Sensor, 1 Display, 2 Alarms, 3 CAN, 4 Input.
     property int cfgTab: 0
 
     // True when a field was edited and not yet written to the board.
@@ -316,21 +316,21 @@ Window {
     // 0 = the firmware does not have this parameter).
     property int cfgBright: -1
     // Icon of the gauge: ID of the icons built into the firmware (-1 = not read yet,
-    // -2 = the firmware does not have this parameter). Sent with "Invia alla scheda".
+    // -2 = the firmware does not have this parameter). Sent with "Send to board".
     property int cfgIcon: -1
     // The icons of the firmware, in the same order: the position is the ID.
     // The PNG files are the same used to build the firmware (FW/CanGauge/icons).
     readonly property var gaugeIcons: [
-        { file: "00_fuel.png",         label: qsTr("Carburante") },
-        { file: "01_oil.png",          label: qsTr("Olio") },
-        { file: "02_coolant_temp.png", label: qsTr("Temp. acqua") },
-        { file: "03_oil_temp.png",     label: qsTr("Temp. olio") },
-        { file: "04_temperature.png",  label: qsTr("Temperatura") },
-        { file: "05_pressure.png",     label: qsTr("Pressione") },
-        { file: "06_battery.png",      label: qsTr("Batteria") },
+        { file: "00_fuel.png",         label: qsTr("Fuel") },
+        { file: "01_oil.png",          label: qsTr("Oil") },
+        { file: "02_coolant_temp.png", label: qsTr("Coolant temp.") },
+        { file: "03_oil_temp.png",     label: qsTr("Oil temp.") },
+        { file: "04_temperature.png",  label: qsTr("Temperature") },
+        { file: "05_pressure.png",     label: qsTr("Pressure") },
+        { file: "06_battery.png",      label: qsTr("Battery") },
         { file: "07_turbo.png",        label: qsTr("Turbo") },
-        { file: "08_brake_temp.png",   label: qsTr("Temp. freni") },
-        { file: "09_engine.png",       label: qsTr("Motore") }
+        { file: "08_brake_temp.png",   label: qsTr("Brake temp.") },
+        { file: "09_engine.png",       label: qsTr("Engine") }
     ]
 
     // Number -> text like "0x46" (at least two digits, capital letters).
@@ -359,12 +359,15 @@ Window {
     // Sensor fault flag sent by the board.
     readonly property bool cfgFault: cfgFresh && cfgSensor.fault === true
 
-    // Tenths -> text with the decimal comma: 325 -> "32,5".
-    function fmtX10(v) { return (v / 10).toFixed(1).replace(".", ",") }
-    // Value in tenths -> text with the chosen number of decimals: 325 -> "32,5" (1) / "33" (0) / "32,50" (2).
+    // Decimal separator of the language in use: "," in Italian, "." in English.
+    readonly property string decSep: settings.language === "it" ? "," : "."
+
+    // Tenths -> text with the decimal separator: 325 -> "32.5" ("32,5" in Italian).
+    function fmtX10(v) { return (v / 10).toFixed(1).replace(".", window.decSep) }
+    // Value in tenths -> text with the chosen number of decimals: 325 -> "32.5" (1) / "33" (0) / "32.50" (2).
     // The table and the dragged points keep using fmtX10 (always one decimal),
     // so nothing is rounded by mistake.
-    function fmtVal(v) { return (v / 10).toFixed(cfgDecimals).replace(".", ",") }
+    function fmtVal(v) { return (v / 10).toFixed(cfgDecimals).replace(".", window.decSep) }
     // Byte -> two hex digits: 200 -> "C8" (negative numbers: only the lowest byte, like on the bus).
     function hex2(v) { var b = v & 0xFF; return (b < 16 ? "0" : "") + b.toString(16).toUpperCase() }
 
@@ -379,24 +382,26 @@ Window {
     // The same frame explained byte by byte.
     function frameInfo() {
         var s = cfgSensor
-        var yn = function(bit) { return (s.flags & bit) ? qsTr("SÌ") : qsTr("no") }
-        return qsTr("byte 0-1  valore    ") + (s.valueX10 < 0 ? "—" : fmtVal(s.valueX10) + " " + sensorUnit) + "\n"
-             + qsTr("byte 2-3  tensione  ") + s.mv + " mV\n"
+        var yn = function(bit) { return (s.flags & bit) ? qsTr("YES") : qsTr("no") }
+        return qsTr("byte 0-1  value     ") + (!s.hasValue ? "—" : fmtVal(s.valueX10) + " " + sensorUnit) + "\n"
+             + qsTr("byte 2-3  voltage   ") + s.mv + " mV\n"
              + qsTr("byte 4    flag\n")
-             + qsTr("   bit0 guasto sensore    ") + yn(0x01) + "\n"
-             + qsTr("   bit1 riserva           ") + yn(0x02) + "\n"
-             + qsTr("   bit2 valore alto       ") + yn(0x04) + "\n"
-             + qsTr("   bit3 riserva critica   ") + yn(0x08) + "\n"
-             + qsTr("byte 5    contatore ") + s.counter + "\n\n"
-             + qsTr("ultimo frame ricevuto ") + s.ageMs + qsTr(" ms fa")
+             + qsTr("   bit0 sensor fault      ") + yn(0x01) + "\n"
+             + qsTr("   bit1 low               ") + yn(0x02) + "\n"
+             + qsTr("   bit2 high              ") + yn(0x04) + "\n"
+             + qsTr("   bit3 very low          ") + yn(0x08) + "\n"
+             + qsTr("   bit4 no CAN signal     ") + yn(0x10) + "\n"
+             + qsTr("byte 5    counter ") + s.counter + "\n\n"
+             + qsTr("last frame received ") + s.ageMs + qsTr(" ms ago")
     }
     // Text of the "state" box.
     function cfgStateText() {
-        if (!cfgFresh) return qsTr("Nessun dato")
+        if (!cfgFresh) return qsTr("No data")
         if (!cfgFault) return qsTr("OK")
-        if (cfgSensor.mv < 1000) return qsTr("Guasto: filo o corto a massa")
-        if (cfgSensor.mv > 4000) return qsTr("Guasto: corto a 5 V")
-        return qsTr("Guasto: fuori limiti")
+        if (cfgSensor.noSignal) return qsTr("No CAN signal")
+        if (cfgSensor.mv < 1000) return qsTr("Fault: wire cut or short to ground")
+        if (cfgSensor.mv > 4000) return qsTr("Fault: short to 5 V")
+        return qsTr("Fault: out of limits")
     }
 
     // Puts the calibration table received from the board in the rows of the page.
@@ -451,6 +456,7 @@ Window {
                 pg.inPeriod.text = String(p.periodMs)
         }
         if (p.tableComplete) fillCfgTable(p)      // only when ALL the points arrived
+        inputTab.fill(p)                          // "Input" tab: source and CAN signal
     }
 
     /* ---------- HOVER: hover on all the clickable areas ---------- */
@@ -563,7 +569,7 @@ Window {
         // ---- Update page: start / cancel button ----
         pageUpdate.btnStart.opacity: (window.canStart || updater.busy) ? 1.0 : 0.4
         pageUpdate.btnStart.color: updater.busy ? "#B3261E" : "#1E7BFF"
-        pageUpdate.btnStartTxt.text: updater.busy ? qsTr("Annulla") : qsTr("Avvia Aggiornamento")
+        pageUpdate.btnStartTxt.text: updater.busy ? qsTr("Cancel") : qsTr("Start Update")
 
         // ---- Update page: progress ----
         pageUpdate.pctFg.end: updater.progress * 360
@@ -571,9 +577,9 @@ Window {
         pageUpdate.barFg.width: 828 * updater.progress
         pageUpdate.statusTitle.text: window.fileProblem !== "" ? window.fileProblem
                                    : updater.statusText !== "" ? updater.statusText
-                                   : qsTr("Stato aggiornamento")
-        pageUpdate.etaText.text: updater.etaText !== "" ? qsTr("Tempo stimato: ") + updater.etaText
-                                                        : qsTr("Tempo stimato: --:--")
+                                   : qsTr("Update status")
+        pageUpdate.etaText.text: updater.etaText !== "" ? qsTr("Estimated time: ") + updater.etaText
+                                                        : qsTr("Estimated time: --:--")
 
         // ---- Update page: colors of the result ----
         // Big ring and bar take the color of the result.
@@ -596,7 +602,7 @@ Window {
         pageDevices.badgeText.color: window.selOnline ? "#22C55E" : "#F87171"
         pageDevices.badgeText.text: window.selOnline ? "Online" : "Offline"
 
-        // "Cambia dispositivo" is disabled (dimmed) while an update is running.
+        // "Change device" is disabled (dimmed) while an update is running.
         pageUpdate.btnChange.opacity: updater.busy ? 0.4 : 1.0
 
         // ---- Settings page ----
@@ -610,17 +616,23 @@ Window {
         pageSettings.chip1000.color: window.pendingBitrate === 1000 ? "#0E2A52" : "#0A1830"
         pageSettings.chip1000.border.color: window.pendingBitrate === 1000 ? "#1E7BFF" : "#2A4570"
 
-        // Switch "Scansione dopo l'aggiornamento"
+        // Switch "Scan after the update"
         pageSettings.autoRescanSwitch.color: settings.autoRescan ? "#1E7BFF" : "#2A4570"
         pageSettings.autoRescanKnob.x: settings.autoRescan ? 23 : 3
+
+        // Language: the chip of the language in use is highlighted.
+        pageSettings.chipEn.color: settings.language === "en" ? "#0E2A52" : "#0A1830"
+        pageSettings.chipEn.border.color: settings.language === "en" ? "#1E7BFF" : "#2A4570"
+        pageSettings.chipIt.color: settings.language === "it" ? "#0E2A52" : "#0A1830"
+        pageSettings.chipIt.border.color: settings.language === "it" ? "#1E7BFF" : "#2A4570"
 
         // ---- Details page ----
         pageDetails.detailIcon.source: window.hasDetail ? window.iconSrc(window.detail.iconFile) : ""
         pageDetails.hdrName.text: window.hasDetail ? window.detail.deviceName : "-"
         pageDetails.hdrSub.text: window.hasDetail
-                                 ? qsTr("Dettagli dispositivo · nodo ") + window.detail.nodeId
+                                 ? qsTr("Device details · node ") + window.detail.nodeId
                                    + " · " + window.detail.chip
-                                 : qsTr("Dispositivo non trovato: fai una nuova scansione")
+                                 : qsTr("Device not found: scan again")
 
         // Online / Offline badge
         pageDetails.detailBadge.color: window.detailOnline ? "#11392F" : "#3A1518"
@@ -667,8 +679,8 @@ Window {
         pageDetails.actRollback.visible: window.detailIsEsp
 
         // ---- Map of the flash: blocks and labels from the data of the board ----
-        pageDetails.flashInfo.text: window.mapOk ? window.num("flashMb") + qsTr(" MB · schema OTA")
-                                                 : qsTr("schema OTA")
+        pageDetails.flashInfo.text: window.mapOk ? window.num("flashMb") + qsTr(" MB · OTA layout")
+                                                 : qsTr("OTA layout")
         pageDetails.mapSys.visible: window.mapOk
         pageDetails.mapSys.width: Math.max(8, window.mapX(window.num("p0Addr")) - 16 - 2)
 
@@ -687,10 +699,10 @@ Window {
         pageDetails.mapData.width: window.mapW(window.dataStartU, window.dataUnits)
 
         pageDetails.mapAppLabel.text: window.mapOk
-                                      ? qsTr("App · ") + window.mbText(window.num("p0Size")) + qsTr(" MB ciascuna")
+                                      ? qsTr("App · ") + window.mbText(window.num("p0Size")) + qsTr(" MB each")
                                       : ""
         pageDetails.mapDataLabel.text: window.mapOk && window.dataUnits > 0
-                                       ? qsTr("Dati · ") + window.mbText(window.dataUnits) + qsTr(" MB")
+                                       ? qsTr("Data · ") + window.mbText(window.dataUnits) + qsTr(" MB")
                                        : ""
 
         // ---- Flash slot 0 (ota_0): the running one has a blue border and a green tag ----
@@ -699,7 +711,7 @@ Window {
         pageDetails.p0Tag.color: window.slotRunning(0) ? "#11392F" : "#16305A"
         pageDetails.p0TagText.color: window.slotRunning(0) ? "#22C55E" : "#C9D6EA"
         pageDetails.p0TagText.text: window.slotTagText(0)
-        pageDetails.p0Version.text: qsTr("Versione ") + (window.hasBoardData ? window.detail.p0Version : "-")
+        pageDetails.p0Version.text: qsTr("Version ") + (window.hasBoardData ? window.detail.p0Version : "-")
         pageDetails.p0Addr.text: window.slotAddrText(0)
         pageDetails.p0Bar.width: 264 * window.slotUsedPct(0)      // 264 = full bar width
         pageDetails.p0Bar.color: window.slotRunning(0) ? "#1E7BFF" : "#2A4570"
@@ -711,7 +723,7 @@ Window {
         pageDetails.p1Tag.color: window.slotRunning(1) ? "#11392F" : "#16305A"
         pageDetails.p1TagText.color: window.slotRunning(1) ? "#22C55E" : "#C9D6EA"
         pageDetails.p1TagText.text: window.slotTagText(1)
-        pageDetails.p1Version.text: qsTr("Versione ") + (window.hasBoardData ? window.detail.p1Version : "-")
+        pageDetails.p1Version.text: qsTr("Version ") + (window.hasBoardData ? window.detail.p1Version : "-")
         pageDetails.p1Addr.text: window.slotAddrText(1)
         pageDetails.p1Bar.width: 264 * window.slotUsedPct(1)
         pageDetails.p1Bar.color: window.slotRunning(1) ? "#1E7BFF" : "#2A4570"
@@ -719,9 +731,9 @@ Window {
 
         // Note under the slots: where the next update will be written.
         pageDetails.partNote.text: window.hasBoardData
-                                   ? qsTr("Il prossimo aggiornamento andrà su ")
+                                   ? qsTr("The next update will go to ")
                                      + (window.slotRunning(0) ? "ota_1" : "ota_0")
-                                   : qsTr("In attesa dei dati dalla scheda...")
+                                   : qsTr("Waiting for data from the board...")
 
         // Buttons are dimmed when they cannot be used now.
         pageDetails.actReboot.opacity: window.actionsEnabled ? 1.0 : 0.4
@@ -748,7 +760,7 @@ Window {
         pageDetails.maActRollback.cursorShape: window.rollbackPossible ? Qt.PointingHandCursor : Qt.ArrowCursor
         pageDetails.actRollback.color: window.hoverBg(pageDetails.maActRollback.containsMouse, window.rollbackPossible)
 
-        // "Entra in bootloader" is not available yet: no hover, normal cursor.
+        // "Enter bootloader" is not available yet: no hover, normal cursor.
         pageDetails.maActBootloader.cursorShape: Qt.ArrowCursor
 
         pageDetails.maActCopyUid.hoverEnabled: true
@@ -757,20 +769,20 @@ Window {
 
         // ---- Configuration page: header ----
         pageConfig.cName.text: window.selectedCard ? window.selectedCard.deviceName
-                                                   : qsTr("Nessun dispositivo")
+                                                   : qsTr("No device")
         pageConfig.cSub.text: window.selectedCard === null
-                              ? qsTr("Seleziona un dispositivo nella pagina Dispositivi")
+                              ? qsTr("Select a device in the Devices page")
                               : window.cfgFresh
-                                ? qsTr("Configurazione del sensore · nodo ") + window.selectedCard.nodeId
-                                : qsTr("Nessun dato dal sensore · nodo ") + window.selectedCard.nodeId
+                                ? qsTr("Sensor configuration · node ") + window.selectedCard.nodeId
+                                : qsTr("No sensor data · node ") + window.selectedCard.nodeId
         pageConfig.cBadge.color: window.cfgFresh ? "#11392F" : "#3A1518"
         pageConfig.cBadgeDot.color: window.cfgFresh ? "#22C55E" : "#F87171"
         pageConfig.cBadgeText.color: window.cfgFresh ? "#22C55E" : "#F87171"
         pageConfig.cBadgeText.text: window.cfgFresh ? "Online" : "Offline"
 
         // Message on the right of the buttons.
-        pageConfig.cHint.text: window.cfgDirty ? qsTr("Modifiche non scritte sulla scheda")
-                                               : qsTr("Nessuna modifica")
+        pageConfig.cHint.text: window.cfgDirty ? qsTr("Changes not written to the board")
+                                               : qsTr("No changes")
         pageConfig.cHint.color: window.cfgDirty ? "#F5A524" : "#8FA3BF"
 
         // The buttons are dimmed (and without hover) when the board does not answer.
@@ -780,20 +792,20 @@ Window {
         pageConfig.btnFactory.opacity: window.cfgFresh ? 1.0 : 0.4
         pageConfig.btnAddPt.opacity: window.cfgFresh ? 1.0 : 0.4
         pageConfig.btnCapture.opacity: window.cfgFresh ? 1.0 : 0.4
-        // Live point of the curve graph: "2,00 V → 20,0 L"
-        pageConfig.cCurveInfo.text: (window.cfgFresh && !window.cfgFault && window.cfgSensor.valueX10 >= 0)
-        ? (window.cfgSensor.mv / 1000).toFixed(2).replace(".", ",") + " V → "
+        // Live point of the curve graph: "2.00 V → 20.0 L"
+        pageConfig.cCurveInfo.text: (window.cfgFresh && !window.cfgFault && window.cfgSensor.hasValue)
+        ? (window.cfgSensor.mv / 1000).toFixed(2).replace(".", window.decSep) + " V → "
           + window.fmtVal(window.cfgSensor.valueX10) + " " + window.sensorUnit
         : "-"
 
         // ---- Configuration page: live strip ----
-        pageConfig.cValue.text: (!window.cfgFresh || window.cfgFault || window.cfgSensor.valueX10 < 0)
+        pageConfig.cValue.text: (!window.cfgFresh || window.cfgFault || !window.cfgSensor.hasValue)
                                 ? "- - -"
                                 : window.fmtVal(window.cfgSensor.valueX10) + " " + window.sensorUnit
         pageConfig.cValue.color: window.cfgFault ? "#F87171"
                                  : window.cfgFresh ? "#FFFFFF" : "#8FA3BF"
         pageConfig.cVolt.text: window.cfgFresh
-                               ? (window.cfgSensor.mv / 1000).toFixed(2).replace(".", ",") + " V"
+                               ? (window.cfgSensor.mv / 1000).toFixed(2).replace(".", window.decSep) + " V"
                                : "-"
         pageConfig.cState.text: window.cfgStateText()
         pageConfig.cState.color: window.cfgFault ? "#F87171"
@@ -804,6 +816,8 @@ Window {
         pageConfig.tabLbl1.color: window.cfgTab === 1 ? "#FFFFFF" : "#8FA3BF"
         pageConfig.tabLbl2.color: window.cfgTab === 2 ? "#FFFFFF" : "#8FA3BF"
         pageConfig.tabLbl3.color: window.cfgTab === 3 ? "#FFFFFF" : "#8FA3BF"
+        pageConfig.tabLbl4.color: window.cfgTab === 4 ? "#FFFFFF" : "#8FA3BF"
+        pageConfig.tabInput.visible: window.cfgTab === 4
         pageConfig.tabLine.x: 28 + window.cfgTab * 118           // the tabs are 118 px apart
         pageConfig.tabSensor.visible: window.cfgTab === 0
 
@@ -822,15 +836,15 @@ Window {
         pageConfig.cPrevIcon.source: "images/gauge/"
                                      + window.gaugeIcons[window.cfgIcon >= 0 ? window.cfgIcon : 0].file
         pageConfig.cIconNote.text: window.cfgIcon === -2
-            ? qsTr("Il firmware di questa scheda non permette di cambiare l'icona: aggiornalo per usare questa funzione.")
-            : qsTr("Le icone sono nel firmware della scheda. Si invia con \"Invia alla scheda\", come nome e unità.")
+            ? qsTr("The firmware of this board cannot change the icon: update it to use this function.")
+            : qsTr("The icons are in the firmware of the board. It is sent with \"Send to board\", like name and unit.")
         // Brightness: the number follows the slider while it moves.
         pageConfig.cBright.text: window.cfgBright === 0 ? "-" : Math.round(brightSlider.value) + " %"
         pageConfig.cBright.opacity: brightSlider.enabled ? 1.0 : 0.4
         // Preview: the real value with the chosen decimals and unit; on fault "- - -"
         // or the last valid value, as chosen.
         pageConfig.cPrevValue.text:
-            (window.cfgFresh && !window.cfgFault && window.cfgSensor.valueX10 >= 0)
+            (window.cfgFresh && !window.cfgFault && window.cfgSensor.hasValue)
                 ? window.fmtVal(window.cfgSensor.valueX10) + " " + pageConfig.inUnit.text
                 : (window.cfgFresh && window.cfgFault && window.cfgFaultMode === 1 && window.cfgLastX10 >= 0)
                     ? window.fmtVal(window.cfgLastX10) + " " + pageConfig.inUnit.text
@@ -839,7 +853,7 @@ Window {
         pageConfig.tabCan.visible: window.cfgTab === 3
         pageConfig.btnNode.opacity: window.cfgFresh ? 1.0 : 0.4
         // Bus speed: the selected button is blue; the buttons are dimmed when the
-        // board is offline or its firmware cannot change the speed. "Cambia velocità"
+        // board is offline or its firmware cannot change the speed. "Change speed and restart"
         // is active only when a speed different from the saved one is selected.
         pageConfig.kbps125.opacity:  window.cfgFresh && window.cfgKbps > 0 ? 1.0 : 0.4
         pageConfig.kbps250.opacity:  window.cfgFresh && window.cfgKbps > 0 ? 1.0 : 0.4
@@ -856,18 +870,18 @@ Window {
         pageConfig.btnKbps.opacity: window.cfgFresh && window.cfgKbps > 0
                                     && window.cfgKbpsSel !== window.cfgKbps ? 1.0 : 0.4
         pageConfig.cKbpsNote.text: window.cfgKbps === 0
-            ? qsTr("Il firmware di questa scheda non permette di cambiare la velocità: aggiornalo per usare questa funzione.")
-            : qsTr("Salvata subito nella scheda, vale dopo il riavvio. Anche BusWrench passa alla nuova velocità: le schede rimaste alla vecchia non si vedono più.")
+            ? qsTr("The firmware of this board cannot change the bus speed: update it to use this function.")
+            : qsTr("Saved in the board at once, used after the restart. BusWrench moves to the new speed too: the boards left at the old one are no longer seen.")
         pageConfig.cNodeIds.text: window.cfgNode < 0 ? "" :
-            window.hexId(0x500 + window.cfgNode) + qsTr("   valore del sensore, ogni ") + window.cfgPeriod + qsTr(" ms\n")
-          + window.hexId(0x600 + window.cfgNode) + qsTr("   comandi ricevuti dalla scheda\n")
-          + window.hexId(0x680 + window.cfgNode) + qsTr("   risposte e heartbeat\n")
-          + window.hexId(0x700 + window.cfgNode) + qsTr("   dati del file durante l'aggiornamento")
+            window.hexId(0x500 + window.cfgNode) + qsTr("   sensor value, every ") + window.cfgPeriod + qsTr(" ms\n")
+          + window.hexId(0x600 + window.cfgNode) + qsTr("   commands received by the board\n")
+          + window.hexId(0x680 + window.cfgNode) + qsTr("   answers and heartbeat\n")
+          + window.hexId(0x700 + window.cfgNode) + qsTr("   file data during the update")
 
         // Live frame of the sensor (right panel of the CAN tab)
         pageConfig.cFrameId.text: window.cfgNode < 0 ? "" : window.hexId(0x500 + window.cfgNode) + qsTr("   DLC 6")
         pageConfig.cFrameHex.text: window.cfgFresh ? window.frameHex() : "-- --  -- --  --  --"
-        pageConfig.cFrameInfo.text: window.cfgFresh ? window.frameInfo() : qsTr("Nessun frame ricevuto")
+        pageConfig.cFrameInfo.text: window.cfgFresh ? window.frameInfo() : qsTr("No frame received")
 
 
         // Scrollable list: one card for each device found by the bus scan.
@@ -1155,7 +1169,7 @@ Window {
                         sourceSize: Qt.size(44, 44)          // loads the file at a good quality
                     }
 
-                    // Clicking the square chooses the icon (it is saved with "Salva").
+                    // Clicking the square chooses the icon (it is saved with "Save").
                     MouseArea {
                         id: iconMouse
                         anchors.fill: parent
@@ -1169,13 +1183,13 @@ Window {
 
     /* ---------- Devices page actions ---------- */
 
-    // Clicking "Scansiona" sends the SCAN command on the bus.
+    // Clicking "Scan" sends the SCAN command on the bus.
     Connections {
         target: mainScreen.pageDevices.maScan
         function onClicked() { can.scan() }
     }
 
-    // Clicking "Aggiorna Firmware" opens the Update page.
+    // Clicking "Update Firmware" opens the Update page.
     Connections {
         target: mainScreen.pageDevices.maUpdateFw
         function onClicked() { mainScreen.state = "update" }
@@ -1186,12 +1200,12 @@ Window {
     // File chooser for the firmware .bin
     FileDialog {
         id: fileDialog
-        title: qsTr("Seleziona file firmware")
+        title: qsTr("Select firmware file")
         nameFilters: ["Firmware (*.bin)", "All files (*)"]
         onAccepted: updater.loadFile(selectedFile)
     }
 
-    // "Sfoglia file..." opens the file chooser.
+    // "Browse files..." opens the file chooser.
     Connections {
         target: mainScreen.pageUpdate.maBrowse
         function onClicked() { fileDialog.open() }
@@ -1218,7 +1232,7 @@ Window {
         }
     }
 
-    // "Cambia dispositivo" goes back to the Devices page (not allowed during an update).
+    // "Change device" goes back to the Devices page (not allowed during an update).
     Connections {
         target: mainScreen.pageUpdate.maChange
         function onClicked() {
@@ -1235,9 +1249,9 @@ Window {
         target: updater
         function onFinished(ok) {
             if (ok)
-                window.showToast(qsTr("Aggiornamento completato, riavvio della scheda..."))
+                window.showToast(qsTr("Update complete, restarting the board..."))
             else
-                window.showToast(qsTr("Aggiornamento non riuscito"), true)
+                window.showToast(qsTr("Update failed"), true)
 
             if (ok && settings.autoRescan) {
                 window.preferredNode = window.selectedCard ? window.selectedCard.nodeId : ""
@@ -1271,7 +1285,7 @@ Window {
             window.updatedNode = -1                                // check only once
 
             if (info.nodeId === undefined || info.online !== true) {
-                window.showToast(qsTr("La scheda non risponde dopo il riavvio"), true)
+                window.showToast(qsTr("The board does not answer after the restart"), true)
                 return
             }
             // Keep only digits and dots, so "v1.0.3" and "1.0.3" are equal.
@@ -1279,16 +1293,16 @@ Window {
             var expected = window.updatedVersion.replace(/[^0-9.]/g, "")
 
             if (running === expected)
-                window.showToast(qsTr("Scheda aggiornata: firmware ") + info.firmware)
+                window.showToast(qsTr("Board updated: firmware ") + info.firmware)
             else
-                window.showToast(qsTr("Il nuovo firmware non è partito: la scheda è tornata alla versione ")
+                window.showToast(qsTr("The new firmware did not start: the board went back to version ")
                                  + info.firmware, true)
         }
     }
 
     /* ---------- Settings page actions ---------- */
 
-    // Click on a speed: only selects it (saved with "Applica").
+    // Click on a speed: only selects it (saved with "Apply").
     Connections {
         target: mainScreen.pageSettings.maChip125
         function onClicked() { window.pendingBitrate = 125 }
@@ -1306,28 +1320,38 @@ Window {
         function onClicked() { window.pendingBitrate = 1000 }
     }
 
+    // Language: used at once (main.cpp loads the Italian texts or removes them).
+    Connections {
+        target: mainScreen.pageSettings.maLangEn
+        function onClicked() { settings.language = "en" }
+    }
+    Connections {
+        target: mainScreen.pageSettings.maLangIt
+        function onClicked() { settings.language = "it" }
+    }
+
     // The switch turns the automatic rescan on and off.
     Connections {
         target: mainScreen.pageSettings.maAutoRescan
         function onClicked() { settings.autoRescan = !settings.autoRescan }
     }
 
-    // "Applica e riconnetti": saves the bitrate and reconnects the adapter with it.
+    // "Apply and reconnect": saves the bitrate and reconnects the adapter with it.
     Connections {
         target: mainScreen.pageSettings.maApply
         function onClicked() {
             // Not while a firmware update is running.
             if (updater.busy) {
-                window.showToast(qsTr("Impossibile durante un aggiornamento"), true)
+                window.showToast(qsTr("Not possible during an update"), true)
                 return
             }
             settings.bitrate = window.pendingBitrate
             can.applyBitrate(settings.bitrate)
-            window.showToast(qsTr("Bitrate applicato: ") + settings.bitrate + " kbit/s")
+            window.showToast(qsTr("Bitrate applied: ") + settings.bitrate + " kbit/s")
         }
     }
 
-    // "Salva": adds the node (if the editor was empty) or changes the selected one.
+    // "Save": adds the node (if the editor was empty) or changes the selected one.
     // C++ checks name and ID and returns the text of the error, or "" if all is fine.
     Connections {
         target: mainScreen.pageSettings.maSave
@@ -1340,32 +1364,32 @@ Window {
             if (err !== "") {
                 window.showToast(err, true)            // red message with the error
             } else {
-                window.showToast(qsTr("Nodo salvato"))
+                window.showToast(qsTr("Node saved"))
                 if (wasNew)
                     window.pickNode(nodes.count - 1)   // select the new node (the last one)
             }
         }
     }
 
-    // "+ Aggiungi nodo": empties the editor. The node is created with "Salva".
+    // "+ Add node": empties the editor. The node is created with "Save".
     Connections {
         target: mainScreen.pageSettings.maAdd
         function onClicked() { window.pickNode(-1) }
     }
 
-    // "Elimina": removes the node selected in the list.
+    // "Delete": removes the node selected in the list.
     Connections {
         target: mainScreen.pageSettings.maDelete
         function onClicked() {
             if (window.editRow < 0)
                 return                                 // nothing selected
             nodes.remove(window.editRow)
-            window.showToast(qsTr("Nodo eliminato"))
+            window.showToast(qsTr("Node deleted"))
             window.pickNode(nodes.count > 0 ? 0 : -1)  // show the first node, or empty editor
         }
     }
 
-    // "Apri cartella icone": opens the folder in Windows Explorer.
+    // "Open icon folder": opens the folder in Windows Explorer.
     Connections {
         target: mainScreen.pageSettings.maOpenIcons
         function onClicked() { nodes.openIconFolder() }
@@ -1382,7 +1406,7 @@ Window {
 
     /* ---------- Details page actions ---------- */
 
-    // "Dettagli" in the Devices page: opens the details of the selected card.
+    // "Details" in the Devices page: opens the details of the selected card.
     Connections {
         target: mainScreen.pageDevices.maDetails
         function onClicked() {
@@ -1394,13 +1418,13 @@ Window {
         }
     }
 
-    // "Dispositivi" button of the Details page: back to the Devices page.
+    // "Devices" button of the Details page: back to the Devices page.
     Connections {
         target: mainScreen.pageDetails.maDetailsBack
         function onClicked() { mainScreen.state = "" }
     }
 
-    // "Aggiorna firmware": opens the Update page (it uses the selected card).
+    // "Update firmware": opens the Update page (it uses the selected card).
     Connections {
         target: mainScreen.pageDetails.maActUpdate
         function onClicked() { mainScreen.state = "update" }
@@ -1412,7 +1436,7 @@ Window {
         visible: false
     }
 
-    // "Copia UID": puts the UID in the clipboard and shows a message.
+    // "Copy UID": puts the UID in the clipboard and shows a message.
     Connections {
         target: mainScreen.pageDetails.maActCopyUid
         function onClicked() {
@@ -1421,11 +1445,11 @@ Window {
             clipHelper.text = window.detail.uid
             clipHelper.selectAll()
             clipHelper.copy()
-            window.showToast(qsTr("UID copiato: ") + window.detail.uid)
+            window.showToast(qsTr("UID copied: ") + window.detail.uid)
         }
     }
 
-    // "Riavvia scheda": sends the REBOOT command.
+    // "Restart board": sends the REBOOT command.
     Connections {
         target: mainScreen.pageDetails.maActReboot
         function onClicked() {
@@ -1434,7 +1458,7 @@ Window {
         }
     }
 
-    // "Identifica scheda": the board blinks its display for 4 seconds.
+    // "Identify board": the board blinks its display for 4 seconds.
     Connections {
         target: mainScreen.pageDetails.maActIdentify
         function onClicked() {
@@ -1443,7 +1467,7 @@ Window {
         }
     }
 
-    // "Versione precedente": asks for a confirmation first, because the firmware changes.
+    // "Previous version": asks for a confirmation first, because the firmware changes.
     Connections {
         target: mainScreen.pageDetails.maActRollback
         function onClicked() {
@@ -1453,8 +1477,8 @@ Window {
     }
     MessageDialog {
         id: rollbackDialog
-        title: qsTr("Versione precedente")
-        text: qsTr("La scheda si riavvierà con la versione %1 dell'altra partizione. Continuare?")
+        title: qsTr("Previous version")
+        text: qsTr("The board will restart with version %1 of the other partition. Continue?")
               .arg(window.hasBoardData ? window.detail["p" + window.otherSlot() + "Version"] : "-")
         buttons: MessageDialog.Yes | MessageDialog.No
         onAccepted: can.sendAction(window.detailNodeId, window.cmdRollback)
@@ -1475,17 +1499,17 @@ Window {
             if (status !== 0) {
                 window.cfgNodeTarget = -1
                 window.cfgKbpsTarget = -1
-                window.showToast(qsTr("La scheda ha rifiutato il comando (codice ") + status + ")", true)
+                window.showToast(qsTr("The board refused the command (code ") + status + ")", true)
                 return
             }
             if (cmd === 0x32) {
-                window.showToast(qsTr("Salvato nella memoria della scheda"))
+                window.showToast(qsTr("Saved in the memory of the board"))
             } else if (cmd === 0x33) {
-                window.showToast(qsTr("Valori di fabbrica ripristinati"))
+                window.showToast(qsTr("Factory values restored"))
             } else if (cmd === 0x31 && param === 0x04 && window.cfgNodeTarget >= 0) {
                 // The board saved the new node ID: restart it so the ID becomes active,
                 // then scan again and select the board with the new ID.
-                window.showToast(qsTr("Nodo salvato: la scheda si riavvia come ")
+                window.showToast(qsTr("Node saved: the board restarts as ")
                                  + window.hexId(window.cfgNodeTarget))
                 window.preferredNode = window.hexId(window.cfgNodeTarget)
                 can.sendAction(window.cfgNode, window.cmdReboot)
@@ -1494,7 +1518,7 @@ Window {
             } else if (cmd === 0x31 && param === 0x0A && window.cfgKbpsTarget > 0) {
                 // The board saved the new bus speed: restart it, then move BusWrench
                 // to the same speed and scan again, selecting the same board.
-                window.showToast(qsTr("Velocità salvata: la scheda si riavvia a %1 kbit/s")
+                window.showToast(qsTr("Speed saved: the board restarts at %1 kbit/s")
                                  .arg(window.cfgKbpsTarget))
                 window.preferredNode = window.hexId(window.cfgNode)
                 can.sendAction(window.cfgNode, window.cmdReboot)
@@ -1552,6 +1576,7 @@ Window {
         window.cfgKbpsSel = -1
         window.cfgBright = -1                 // the brightness of the new board is read again
         window.cfgIcon = -1                   // and its icon
+        inputTab.forget()                     // and its source of the value
         if (mainScreen.state === "config" && cfgNode >= 0)
             can.readSensorParams(cfgNode)
     }
@@ -1565,7 +1590,7 @@ Window {
         onTriggered: {
             window.cfgSensor = window.cfgNode >= 0 ? can.sensorInfo(window.cfgNode) : ({})
             // Remember the last valid value (used by "show the last valid value").
-            if (window.cfgFresh && !window.cfgFault && window.cfgSensor.valueX10 >= 0)
+            if (window.cfgFresh && !window.cfgFault && window.cfgSensor.hasValue)
                 window.cfgLastX10 = window.cfgSensor.valueX10
             curveCanvas.requestPaint()          // draw the curve graph again
         }
@@ -1578,6 +1603,7 @@ Window {
         function onStateChanged() {
             if (mainScreen.state === "config" && window.cfgNode >= 0) {
                 window.cfgDirty = false
+                inputTab.forget()
                 can.readSensorParams(window.cfgNode)
             }
         }
@@ -1586,7 +1612,8 @@ Window {
     // Click on one of the five tabs.
     Instantiator {
         model: [mainScreen.pageConfig.maTab0, mainScreen.pageConfig.maTab1,
-                mainScreen.pageConfig.maTab2, mainScreen.pageConfig.maTab3]
+                mainScreen.pageConfig.maTab2, mainScreen.pageConfig.maTab3,
+                mainScreen.pageConfig.maTab4]
         delegate: Connections {
             target: modelData
             function onClicked() { window.cfgTab = index }
@@ -1618,29 +1645,30 @@ Window {
             if (nodeId !== window.cfgNode)
                 return
             if (status !== 0) {
-                window.showToast(qsTr("La scheda ha rifiutato il comando (codice ") + status + ")", true)
+                window.showToast(qsTr("The board refused the command (code ") + status + ")", true)
                 return
             }
             if (cmd === 0x32)
-                window.showToast(qsTr("Salvato nella memoria della scheda"))
+                window.showToast(qsTr("Saved in the memory of the board"))
             else if (cmd === 0x33)
-                window.showToast(qsTr("Valori di fabbrica ripristinati"))
+                window.showToast(qsTr("Factory values restored"))
         }
     }
 
-    // "Leggi dalla scheda": reads everything again (the edits not written are lost).
+    // "Read from board": reads everything again (the edits not written are lost).
     Connections {
         target: mainScreen.pageConfig.maRead
         function onClicked() {
             if (!window.cfgFresh)
                 return
             window.cfgDirty = false
+            inputTab.forget()
             can.readSensorParams(window.cfgNode)
         }
     }
 
-    // "Scrivi sulla scheda": checks the fields and the table, then sends them.
-    // The board uses them at once but does not save them (that is "Salva in NVS").
+    // "Send to board": checks the fields and the table, then sends them.
+    // The board uses them at once but does not save them (that is "Save on board").
     // If anything is wrong NOTHING is sent.
     Connections {
         target: mainScreen.pageConfig.maWrite
@@ -1653,11 +1681,11 @@ Window {
             var hi = parseInt(pg.inHigh.text)
 
             if (isNaN(f) || f < 50 || f > 10000) {
-                window.showToast(qsTr("Filtro: da 50 a 10000 ms"), true)
+                window.showToast(qsTr("Filter: 50 to 10000 ms"), true)
                 return
             }
             if (isNaN(lo) || isNaN(hi) || lo < 0 || hi > 5000 || lo >= hi) {
-                window.showToast(qsTr("Limiti di guasto non validi (basso minore di alto, massimo 5000 mV)"), true)
+                window.showToast(qsTr("Fault limits not valid (low below high, at most 5000 mV)"), true)
                 return
             }
 
@@ -1666,25 +1694,25 @@ Window {
             for (var i = 0; i < cfgRows.count; ++i) {
                 var r  = cfgRows.get(i)
                 var mv = parseInt(r.mvtxt)
-                var v  = parseFloat(String(r.vtxt).replace(",", "."))   // "32,5" -> 32.5
+                var v  = parseFloat(String(r.vtxt).replace(",", "."))   // "32,5" or "32.5" -> 32.5
                 if (isNaN(mv) || mv < 0 || mv > 5000) {
-                    window.showToast(qsTr("Punto ") + (i + 1) + qsTr(": la tensione deve essere da 0 a 5000 mV"), true)
+                    window.showToast(qsTr("Point ") + (i + 1) + qsTr(": the voltage must be 0 to 5000 mV"), true)
                     return
                 }
                 if (isNaN(v) || v < 0 || v > 3276) {
-                    window.showToast(qsTr("Punto ") + (i + 1) + qsTr(": il valore deve essere da 0 a 3276"), true)
+                    window.showToast(qsTr("Point ") + (i + 1) + qsTr(": the value must be 0 to 3276"), true)
                     return
                 }
                 pts.push({ mv: mv, valueX10: Math.round(v * 10) })
             }
             if (pts.length < 2 || pts.length > 16) {
-                window.showToast(qsTr("La tabella deve avere da 2 a 16 punti"), true)
+                window.showToast(qsTr("The table must have 2 to 16 points"), true)
                 return
             }
             pts.sort(function(a, b) { return a.mv - b.mv })             // lowest voltage first
             for (var k = 1; k < pts.length; ++k) {
                 if (pts[k].mv === pts[k - 1].mv) {
-                    window.showToast(qsTr("Due punti hanno la stessa tensione: ") + pts[k].mv + " mV", true)
+                    window.showToast(qsTr("Two points have the same voltage: ") + pts[k].mv + " mV", true)
                     return
                 }
             }
@@ -1698,11 +1726,11 @@ Window {
                 return n
             }
             if (utf8Len(pg.inName.text) > 12) {
-                window.showToast(qsTr("Nome troppo lungo (massimo 12 byte)"), true)
+                window.showToast(qsTr("Name too long (at most 12 bytes)"), true)
                 return
             }
             if (utf8Len(pg.inUnit.text) > 4) {
-                window.showToast(qsTr("Unità troppo lunga (massimo 4 byte)"), true)
+                window.showToast(qsTr("Unit too long (at most 4 bytes)"), true)
                 return
             }
             // ---- alarms: read the rows and check them ----
@@ -1712,33 +1740,41 @@ Window {
                 var thr = parseFloat(String(ar.thr).replace(",", "."))
                 var hys = parseFloat(String(ar.hys).replace(",", "."))
                 var del = parseFloat(String(ar.del).replace(",", "."))
-                if (isNaN(thr) || thr < 0 || thr > 3276) {
-                    window.showToast(ar.name + qsTr(": la soglia deve essere da 0 a 3276"), true)
+                // With a CAN source the value may be negative (temperature) or
+                // large (rpm): the board keeps the thresholds in 32 bits.
+                if (isNaN(thr) || thr < -200000000 || thr > 200000000) {
+                    window.showToast(window.alarmName(q) + qsTr(": threshold not valid"), true)
                     return
                 }
-                if (isNaN(hys) || hys < 0 || hys > 3276) {
-                    window.showToast(ar.name + qsTr(": l'isteresi deve essere da 0 a 3276"), true)
+                if (isNaN(hys) || hys < 0 || hys > 200000000) {
+                    window.showToast(window.alarmName(q) + qsTr(": the hysteresis must be a positive number"), true)
                     return
                 }
                 if (isNaN(del) || del < 0 || del > 60) {
-                    window.showToast(ar.name + qsTr(": il ritardo deve essere da 0 a 60 secondi"), true)
+                    window.showToast(window.alarmName(q) + qsTr(": the delay must be 0 to 60 seconds"), true)
                     return
                 }
                 alr.push({ en: ar.en ? 1 : 0, thr: Math.round(thr * 10),
                            hys: Math.round(hys * 10), del: Math.round(del * 10) })
             }
             if (alr[0].en && alr[1].en && alr[1].thr >= alr[0].thr) {
-                window.showToast(qsTr("La soglia di riserva critica deve essere più bassa di quella di riserva"), true)
+                window.showToast(qsTr("The very low threshold must be below the low threshold"), true)
                 return
             }
             var startS = parseInt(pg.inStartup.text)
             if (isNaN(startS) || startS < 0 || startS > 60) {
-                window.showToast(qsTr("Ignora gli allarmi: da 0 a 60 secondi"), true)
+                window.showToast(qsTr("Ignore the alarms: 0 to 60 seconds"), true)
                 return
             }
             var per = parseInt(pg.inPeriod.text)
             if (isNaN(per) || per < 20 || per > 500) {
-                window.showToast(qsTr("Periodo del frame: da 20 a 500 ms"), true)
+                window.showToast(qsTr("Frame period: 20 to 500 ms"), true)
+                return
+            }
+            // ---- "Input" tab: source and CAN signal ----
+            var inErr = inputTab.check()
+            if (inErr !== "") {
+                window.showToast(inErr, true)
                 return
             }
             // ---- all fine: send ----
@@ -1770,12 +1806,13 @@ Window {
                 can.writeParam(window.cfgNode, 0x0B, 0, Math.round(brightSlider.value))
             if (window.cfgIcon >= 0)                                   // icon (new firmware only)
                 can.writeParam(window.cfgNode, 0x0C, 0, window.cfgIcon)
+            inputTab.send()                                            // source and CAN signal (new firmware only)
             window.cfgDirty = false
-            window.showToast(qsTr("Valori scritti sulla scheda (non ancora salvati)"))
+            window.showToast(qsTr("Values written to the board (not saved yet)"))
         }
     }
 
-    // "Salva in NVS".
+    // "Save on board".
     Connections {
         target: mainScreen.pageConfig.maSave
         function onClicked() {
@@ -1784,7 +1821,7 @@ Window {
         }
     }
 
-    // "Fabbrica": asks for a confirmation first, because the saved values are erased.
+    // "Factory": asks for a confirmation first, because the saved values are erased.
     Connections {
         target: mainScreen.pageConfig.maFactory
         function onClicked() {
@@ -1794,16 +1831,16 @@ Window {
     }
     MessageDialog {
         id: factoryDialog
-        title: qsTr("Valori di fabbrica")
-        text: qsTr("La scheda torna ai valori di fabbrica e i valori salvati vengono cancellati. Continuare?")
+        title: qsTr("Factory values")
+        text: qsTr("The board goes back to the factory values and the saved values are erased. Continue?")
         buttons: MessageDialog.Yes | MessageDialog.No
         onAccepted: can.resetParams(window.cfgNode)
     }
     /* ---------- Configuration page: calibration table ---------- */
 
     // The rows of the table. Each row has two texts (what the user is typing):
-    // "mvtxt" = voltage in mV, "vtxt" = value (e.g. "32,5"). They are checked
-    // only when "Scrivi sulla scheda" is clicked.
+    // "mvtxt" = voltage in mV, "vtxt" = value (e.g. "32.5"). They are checked
+    // only when "Send to board" is clicked.
     ListModel { id: cfgRows }
 
     // Scrollable list of rows, placed in the "tableArea" box of the page.
@@ -1932,7 +1969,7 @@ Window {
         }
     }
 
-    // "+ Aggiungi punto": adds a row at the end (maximum 16, like the board).
+    // "+ Add point": adds a row at the end (maximum 16, like the board).
     // If the board is online, the new row starts with the voltage of this moment.
     Connections {
         target: mainScreen.pageConfig.maAddPt
@@ -1940,7 +1977,7 @@ Window {
             if (!window.cfgFresh)
                 return
             if (cfgRows.count >= 16) {
-                window.showToast(qsTr("Massimo 16 punti"), true)
+                window.showToast(qsTr("At most 16 points"), true)
                 return
             }
             cfgRows.append({ mvtxt: String(window.cfgSensor.mv), vtxt: "" })
@@ -1950,14 +1987,14 @@ Window {
         }
     }
 
-    // "Cattura tensione attuale": copies the voltage of this moment into the selected row.
+    // "Capture current voltage": copies the voltage of this moment into the selected row.
     Connections {
         target: mainScreen.pageConfig.maCapture
         function onClicked() {
             if (!window.cfgFresh)
                 return
             if (window.cfgSel < 0 || window.cfgSel >= cfgRows.count) {
-                window.showToast(qsTr("Prima clicca su una riga della tabella"), true)
+                window.showToast(qsTr("First click on a row of the table"), true)
                 return
             }
             cfgRows.setProperty(window.cfgSel, "mvtxt", String(window.cfgSensor.mv))
@@ -2051,7 +2088,7 @@ Window {
             var pts = readPoints()
             var vmax = scaleMax(pts)
 
-            // Red zones: below the low limit and above the high limit, with the word "guasto".
+            // Red zones: below the low limit and above the high limit, with the word "fault".
             var pg = mainScreen.pageConfig
             var lo = parseInt(pg.inLow.text)
             var hi = parseInt(pg.inHigh.text)
@@ -2066,11 +2103,11 @@ Window {
             ctx.fillStyle = "#FF8A80"
             if (hasLo) {
                 ctx.textAlign = "left"
-                ctx.fillText("guasto", L + 4, T + 12)
+                ctx.fillText(qsTr("fault"), L + 4, T + 12)
             }
             if (hasHi) {
                 ctx.textAlign = "right"
-                ctx.fillText("guasto", R - 4, T + 12)
+                ctx.fillText(qsTr("fault"), R - 4, T + 12)
             }
 
             // Vertical grid lines every volt, with the labels.
@@ -2139,7 +2176,7 @@ Window {
                     ctx.lineTo(lx, Math.min(y + 4, B))
                 }
                 ctx.stroke()
-                if (!window.cfgFault && window.cfgSensor.valueX10 >= 0) {
+                if (!window.cfgFault && window.cfgSensor.hasValue) {
                     ctx.beginPath()
                     ctx.arc(lx, yOf(window.cfgSensor.valueX10 / 10, vmax), 6, 0, 2 * Math.PI)
                     ctx.fillStyle = "#F5B544"
@@ -2211,7 +2248,7 @@ Window {
     }
     /* ---------- Configuration page: node ID ---------- */
 
-    // "Cambia nodo e riavvia": checks the number, then asks for a confirmation.
+    // "Change node and restart": checks the number, then asks for a confirmation.
     Connections {
         target: mainScreen.pageConfig.maNode
         function onClicked() {
@@ -2220,15 +2257,15 @@ Window {
             // The text is always read as hexadecimal: "46" and "0x46" are the same.
             var id = parseInt(mainScreen.pageConfig.inNode.text, 16)
             if (isNaN(id) || id < 1 || id > 0x7F) {
-                window.showToast(qsTr("Nodo: da 0x01 a 0x7F"), true)
+                window.showToast(qsTr("Node: 0x01 to 0x7F"), true)
                 return
             }
             if (id === window.cfgNode) {
-                window.showToast(qsTr("È già il nodo di questa scheda"), true)
+                window.showToast(qsTr("It is already the node of this board"), true)
                 return
             }
             if (can.devices.infoFor(id).nodeId !== undefined) {
-                window.showToast(qsTr("Sul bus c'è già una scheda con il nodo ") + window.hexId(id), true)
+                window.showToast(qsTr("There is already a board on the bus with node ") + window.hexId(id), true)
                 return
             }
             nodeDialog.newId = id
@@ -2238,8 +2275,8 @@ Window {
     MessageDialog {
         id: nodeDialog
         property int newId: -1
-        title: qsTr("Cambia nodo")
-        text: qsTr("La scheda passa dal nodo %1 al nodo %2 e si riavvia. Continuare?")
+        title: qsTr("Change node")
+        text: qsTr("The board moves from node %1 to node %2 and restarts. Continue?")
               .arg(window.hexId(window.cfgNode)).arg(window.hexId(newId))
         buttons: MessageDialog.Yes | MessageDialog.No
         onAccepted: {
@@ -2249,7 +2286,7 @@ Window {
     }
     /* ---------- Configuration page: bus speed ---------- */
 
-    // Click on a speed: only selects it (sent with "Cambia velocità e riavvia").
+    // Click on a speed: only selects it (sent with "Change speed and restart").
     Instantiator {
         model: [mainScreen.pageConfig.maKbps125, mainScreen.pageConfig.maKbps250,
                 mainScreen.pageConfig.maKbps500, mainScreen.pageConfig.maKbps1000]
@@ -2262,24 +2299,24 @@ Window {
         }
     }
 
-    // "Cambia velocità e riavvia": checks the choice, then asks for a confirmation.
+    // "Change speed and restart": checks the choice, then asks for a confirmation.
     Connections {
         target: mainScreen.pageConfig.maKbpsApply
         function onClicked() {
             if (!window.cfgFresh)
                 return
             if (window.cfgKbps === 0) {
-                window.showToast(qsTr("Il firmware di questa scheda non permette di cambiare la velocità"), true)
+                window.showToast(qsTr("The firmware of this board cannot change the bus speed"), true)
                 return
             }
             if (window.cfgKbps < 0 || window.cfgKbpsSel < 0)
                 return                                  // not read from the board yet
             if (window.cfgKbpsSel === window.cfgKbps) {
-                window.showToast(qsTr("È già la velocità di questa scheda"), true)
+                window.showToast(qsTr("It is already the speed of this board"), true)
                 return
             }
             if (updater.busy) {
-                window.showToast(qsTr("Impossibile durante un aggiornamento"), true)
+                window.showToast(qsTr("Not possible during an update"), true)
                 return
             }
             kbpsDialog.open()
@@ -2287,8 +2324,8 @@ Window {
     }
     MessageDialog {
         id: kbpsDialog
-        title: qsTr("Cambia velocità del bus")
-        text: qsTr("La scheda passa da %1 a %2 kbit/s e si riavvia. Anche BusWrench passerà a %2 kbit/s: le schede rimaste a %1 kbit/s non saranno più visibili finché non torni a %1 in Impostazioni. Continuare?")
+        title: qsTr("Change bus speed")
+        text: qsTr("The board moves from %1 to %2 kbit/s and restarts. BusWrench will move to %2 kbit/s too: the boards left at %1 kbit/s will not be visible until you go back to %1 in Settings. Continue?")
               .arg(window.cfgKbps).arg(window.cfgKbpsSel)
         buttons: MessageDialog.Yes | MessageDialog.No
         onAccepted: {
@@ -2324,7 +2361,7 @@ Window {
     }
     // Icon picker, placed in the "iconPickArea" box of the Display tab: one square
     // per icon of the firmware, 5 per row. A click selects the icon (blue border)
-    // and marks the page as not written; it is sent with "Invia alla scheda".
+    // and marks the page as not written; it is sent with "Send to board".
     // The squares are dimmed when the board is offline or its firmware has no icons.
     Grid {
         id: iconPicker
@@ -2379,7 +2416,7 @@ Window {
     // Brightness slider, placed in the "brightArea" box of the Display tab.
     // 5 to 100 percent, steps of 5. The value is sent to the board when the
     // mouse is released, so the effect is seen at once on the gauge; it is kept
-    // after power off only with "Salva sulla scheda", like the other values.
+    // after power off only with "Save on board", like the other values.
     Slider {
         id: brightSlider
         parent: mainScreen.pageConfig.brightArea
@@ -2428,10 +2465,28 @@ Window {
             border.width: 2
         }
     }
+    /* ---------- Configuration page: Ingresso tab ---------- */
+
+    // The whole tab is in InputTab.qml; it is placed in the "tabInput" area of the page.
+    InputTab {
+        id: inputTab
+        parent: mainScreen.pageConfig.tabInput
+        anchors.fill: parent
+        backend: can
+        node: window.cfgNode
+        fresh: window.cfgFresh
+        sensor: window.cfgSensor
+        unit: mainScreen.pageConfig.inUnit.text
+        decimals: window.cfgDecimals
+        decSep: window.decSep
+        active: mainScreen.state === "config" && window.cfgTab === 4
+        onEdited: window.cfgDirty = true
+    }
+
     /* ---------- Configuration page: Alarms tab ---------- */
 
     // One text field of an alarm row (right aligned number). It tells the page what
-    // the user typed with the signal "edited"; the page checks the text only on "Scrivi".
+    // the user typed with the signal "edited"; the page checks the text only on "Send".
     component AlarmField: Rectangle {
         id: af
         property alias text: inp.text
@@ -2458,14 +2513,25 @@ Window {
         }
     }
 
-    // The three alarms (what the user sees; checked when "Scrivi sulla scheda" is clicked).
+    // Names and descriptions of the three alarms, translated (a ListElement
+    // cannot follow a change of language, so they are not in the model).
+    function alarmName(i) {
+        return [qsTr("Low"), qsTr("Very low"), qsTr("High")][i]
+    }
+    function alarmSub(i) {
+        return [qsTr("goes on below the threshold"),
+                qsTr("goes on below the threshold (lower one)"),
+                qsTr("goes on above the threshold")][i]
+    }
+
+    // The three alarms (what the user sees; checked when "Send to board" is clicked).
     // The first values are the factory ones of the firmware.
     // en = switched on, thr = threshold, hys = hysteresis, del = delay in seconds.
     ListModel {
         id: alarmRows
-        ListElement { name: "Riserva";         sub: "scatta sotto la soglia";                 en: true;  thr: "12,0"; hys: "1,0"; del: "2,0" }
-        ListElement { name: "Riserva critica"; sub: "scatta sotto la soglia (più bassa)";     en: true;  thr: "6,0";  hys: "1,0"; del: "2,0" }
-        ListElement { name: "Valore alto";     sub: "scatta sopra la soglia";                 en: false; thr: "60,0"; hys: "1,0"; del: "2,0" }
+        ListElement { en: true;  thr: "12.0"; hys: "1.0"; del: "2.0" }
+        ListElement { en: true;  thr: "6.0";  hys: "1.0"; del: "2.0" }
+        ListElement { en: false; thr: "60.0"; hys: "1.0"; del: "2.0" }
     }
 
     // The rows, placed in the "alarmArea" box of the page.
@@ -2525,7 +2591,7 @@ Window {
                     y: 8
                     width: 220
                     height: 20
-                    text: model.name
+                    text: window.alarmName(index)
                     color: "#FFFFFF"
                     font.pixelSize: 14
                     font.bold: true
@@ -2536,7 +2602,7 @@ Window {
                     y: 30
                     width: 224
                     height: 18
-                    text: model.sub
+                    text: window.alarmSub(index)
                     color: "#8FA3BF"
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -2595,7 +2661,7 @@ Window {
 
                 // Live state, from the flags of the sensor frame.
                 // With the sensor in fault the alarms are off, but "OK" would be wrong:
-                // we do not know the level, so it says "sensore in guasto".
+                // we do not know the level, so it says "sensor fault".
                 Rectangle {
                     x: 740
                     y: 14
@@ -2610,9 +2676,9 @@ Window {
                     Text {
                         anchors.fill: parent
                         text: !window.cfgFresh ? "—"
-                              : (window.cfgFault ? qsTr("sensore in guasto")
-                                 : (!model.en ? qsTr("disattivato")
-                                    : (alRow.inAlarm ? qsTr("IN ALLARME") : qsTr("OK"))))
+                              : (window.cfgFault ? qsTr("sensor fault")
+                                 : (!model.en ? qsTr("off")
+                                    : (alRow.inAlarm ? qsTr("IN ALARM") : qsTr("OK"))))
                         color: !window.cfgFresh ? "#8FA3BF"
                                : (window.cfgFault ? "#F5A524"
                                   : (alRow.inAlarm ? "#FCA5A5"

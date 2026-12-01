@@ -40,13 +40,13 @@ QVariant DeviceModel::data(const QModelIndex &index, int role) const
 
     switch (role) {
     case NameRole:
-        // Name chosen in the Settings page (or "Nodo 0xNN" if the node is unknown).
+        // Name chosen in the Settings page (or "Node 0xNN" if the node is unknown).
         return m_nodes ? m_nodes->nameFor(it.nodeId) : QString();
 
     case ChipRole:
         return it.chip == 1 ? QStringLiteral("ESP32-S3")
                : it.chip == 2 ? QStringLiteral("STM32")
-                              : QStringLiteral("Sconosciuto");
+                              : tr("Unknown");
 
     case NodeIdRole:
         // Example: 0x45

@@ -10,6 +10,7 @@
 #include "updatemanager.h"
 #include "appsettings.h"          // user settings
 #include <QIcon>
+#include <QTranslator>                      // Italian texts (i18n/buswrench_it.ts)
 #include "nodeconfig.h"                     // list of the known nodes
 int main(int argc, char *argv[])
 {
@@ -24,6 +25,19 @@ int main(int argc, char *argv[])
 
     AppSettings settings; //created after the names above are set
     engine.rootContext()->setContextProperty("settings", &settings);
+
+    // Language. The texts in the code are in English; the Italian ones come from
+    // i18n/buswrench_it.ts, built into the program by CMake as buswrench_it.qm.
+    // The translator is installed before the other objects are created, so
+    // their first texts are already in the right language.
+    QTranslator italian;
+    auto applyLanguage = [&]() {
+        QCoreApplication::removeTranslator(&italian);
+        if (settings.language() == QStringLiteral("it")
+            && italian.load(QStringLiteral(":/i18n/buswrench_it.qm")))
+            QCoreApplication::installTranslator(&italian);
+    };
+    applyLanguage();
     NodeConfig nodes;                       // known nodes (ID, name, icon), saved on disk
     engine.rootContext()->setContextProperty("nodes", &nodes);   // visible in QML as "nodes"
     CanBackend can;
@@ -31,6 +45,16 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("can", &can);
     UpdateManager updater(&can);
     engine.rootContext()->setContextProperty("updater", &updater);
+
+    // A new language chosen in the Settings page is used at once: every qsTr()
+    // of the pages is evaluated again, and the texts of the C++ objects are
+    // read again by QML.
+    QObject::connect(&settings, &AppSettings::languageChanged, &app, [&]() {
+        applyLanguage();
+        engine.retranslate();
+        can.retranslate();
+        updater.retranslate();
+    });
     can.setBitrate(settings.bitrate());      // speed saved in the settings
     can.connectBus(); //Activate bus
     const QUrl url(mainQmlFile);

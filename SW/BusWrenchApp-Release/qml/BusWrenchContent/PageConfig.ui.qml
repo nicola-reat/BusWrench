@@ -46,12 +46,16 @@ Rectangle {
     property alias tabLbl1: tabLbl1
     property alias tabLbl2: tabLbl2
     property alias tabLbl3: tabLbl3
+    property alias tabLbl4: tabLbl4
     property alias maTab0: maTab0
     property alias maTab1: maTab1
     property alias maTab2: maTab2
     property alias maTab3: maTab3
+    property alias maTab4: maTab4
     property alias tabLine: tabLine
     property alias tabSensor: tabSensor
+    // ---- "Input" tab: only the area, the content is InputTab.qml (App.qml) ----
+    property alias tabInput: tabInput
 
     // ---- "Sensor" tab ----
     property alias tableArea: tableArea
@@ -102,7 +106,7 @@ Rectangle {
     property alias iconPickArea: iconPickArea
     property alias cIconNote: cIconNote
     property alias cBright: cBright
-    // ---- "Allarmi" tab ----
+    // ---- "Alarms" tab ----
     property alias tabAlarm: tabAlarm
     property alias alarmArea: alarmArea
     property alias inStartup: inStartup
@@ -144,7 +148,7 @@ Rectangle {
         id: cSub
         x: 112
         y: 54
-        text: qsTr("Configurazione del sensore")
+        text: qsTr("Sensor configuration")
         color: "#c9d6ea"
         font.pixelSize: 14
     }
@@ -201,7 +205,7 @@ Rectangle {
 
         Text {
             anchors.fill: parent
-            text: qsTr("Leggi dalla scheda")
+            text: qsTr("Read from board")
             color: "#ffffff"
             font.pixelSize: 13
             font.bold: true
@@ -225,7 +229,7 @@ Rectangle {
 
         Text {
             anchors.fill: parent
-            text: qsTr("Invia alla scheda")
+            text: qsTr("Send to board")
             color: "#ffffff"
             font.pixelSize: 13
             font.bold: true
@@ -249,7 +253,7 @@ Rectangle {
 
         Text {
             anchors.fill: parent
-            text: qsTr("Salva sulla scheda")
+            text: qsTr("Save on board")
             color: "#ffffff"
             font.pixelSize: 13
             font.bold: true
@@ -269,7 +273,7 @@ Rectangle {
         y: 102
         width: 270
         height: 36
-        text: qsTr("Nessuna modifica")
+        text: qsTr("No changes")
         color: "#8fa3bf"
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
@@ -287,7 +291,7 @@ Rectangle {
 
         Text {
             anchors.fill: parent
-            text: qsTr("Fabbrica")
+            text: qsTr("Factory")
             color: "#f87171"
             font.pixelSize: 13
             font.bold: true
@@ -314,7 +318,7 @@ Rectangle {
         Text {
             x: 14
             y: 6
-            text: qsTr("Valore")
+            text: qsTr("Value")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -345,7 +349,7 @@ Rectangle {
         Text {
             x: 14
             y: 6
-            text: qsTr("Tensione sensore")
+            text: qsTr("Sensor voltage")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -377,7 +381,7 @@ Rectangle {
         Text {
             x: 14
             y: 6
-            text: qsTr("Stato del sensore")
+            text: qsTr("Sensor state")
             color: "#8fa3bf"
             font.pixelSize: 12
         }
@@ -421,7 +425,7 @@ Rectangle {
         y: 228
         width: 110
         height: 40
-        text: qsTr("Sensore")
+        text: qsTr("Sensor")
         color: "#ffffff"
         font.pixelSize: 14
         font.bold: true
@@ -447,7 +451,7 @@ Rectangle {
         y: 228
         width: 110
         height: 40
-        text: qsTr("Allarmi")
+        text: qsTr("Alarms")
         color: "#8fa3bf"
         font.pixelSize: 14
         font.bold: true
@@ -496,6 +500,37 @@ Rectangle {
         width: 110
         height: 40
     }
+    Text {
+        id: tabLbl4
+        x: 500
+        y: 228
+        width: 110
+        height: 40
+        text: qsTr("Input")
+        color: "#8fa3bf"
+        font.pixelSize: 14
+        font.bold: true
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+    MouseArea {
+        id: maTab4
+        x: 500
+        y: 228
+        width: 110
+        height: 40
+    }
+
+    /* ================= TAB "INPUT" ================= */
+    // Empty area: the panels of this tab are drawn by InputTab.qml, placed here by App.qml.
+    Item {
+        id: tabInput
+        x: 28
+        y: 282
+        width: 944
+        height: 406
+        visible: false
+    }
 
 
     /* ================= TAB "SENSOR" ================= */
@@ -529,7 +564,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Tabella di calibrazione")
+                text: qsTr("Calibration table")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -540,7 +575,7 @@ Rectangle {
                 y: 7
                 width: 244
                 height: 20
-                text: qsTr("interpolazione lineare")
+                text: qsTr("linear interpolation")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignRight
@@ -563,7 +598,7 @@ Rectangle {
                 y: 42
                 width: 146
                 height: 22
-                text: qsTr("Tensione (mV)")
+                text: qsTr("Voltage (mV)")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignRight
@@ -574,7 +609,7 @@ Rectangle {
                 y: 42
                 width: 146
                 height: 22
-                text: qsTr("Valore")
+                text: qsTr("Value")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignRight
@@ -601,7 +636,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("+ Aggiungi punto")
+                    text: qsTr("+ Add point")
                     color: "#ffffff"
                     font.pixelSize: 13
                     font.bold: true
@@ -627,7 +662,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("Cattura tensione attuale")
+                    text: qsTr("Capture current voltage")
                     color: "#ffffff"
                     font.pixelSize: 13
                     font.bold: true
@@ -664,7 +699,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Curva del sensore")
+                text: qsTr("Sensor curve")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -713,7 +748,7 @@ Rectangle {
                 y: 6
                 width: 292
                 height: 16
-                text: qsTr("Filtro (media mobile)")
+                text: qsTr("Filter (moving average)")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -761,7 +796,7 @@ Rectangle {
                 y: 6
                 width: 292
                 height: 16
-                text: qsTr("Guasto se sotto")
+                text: qsTr("Fault if below")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -809,7 +844,7 @@ Rectangle {
                 y: 6
                 width: 292
                 height: 16
-                text: qsTr("Guasto se sopra")
+                text: qsTr("Fault if above")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -852,7 +887,7 @@ Rectangle {
             }
         }
     }
-    /* ================= TAB "ALLARMI" ================= */
+    /* ================= TAB "ALARMS" ================= */
     Item {
         id: tabAlarm
         x: 28
@@ -882,7 +917,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Soglie di allarme")
+                text: qsTr("Alarm thresholds")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -894,7 +929,7 @@ Rectangle {
                 x: 26
                 y: 44
                 height: 16
-                text: qsTr("Attivo")
+                text: qsTr("On")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -903,7 +938,7 @@ Rectangle {
                 x: 84
                 y: 44
                 height: 16
-                text: qsTr("Allarme")
+                text: qsTr("Alarm")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -912,7 +947,7 @@ Rectangle {
                 x: 316
                 y: 44
                 height: 16
-                text: qsTr("Soglia")
+                text: qsTr("Threshold")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -921,7 +956,7 @@ Rectangle {
                 x: 466
                 y: 44
                 height: 16
-                text: qsTr("Isteresi")
+                text: qsTr("Hysteresis")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -930,7 +965,7 @@ Rectangle {
                 x: 616
                 y: 44
                 height: 16
-                text: qsTr("Ritardo")
+                text: qsTr("Delay")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -939,7 +974,7 @@ Rectangle {
                 x: 756
                 y: 44
                 height: 16
-                text: qsTr("Stato")
+                text: qsTr("State")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -959,7 +994,7 @@ Rectangle {
                 y: 268
                 width: 210
                 height: 34
-                text: qsTr("Ignora gli allarmi nei primi")
+                text: qsTr("Ignore the alarms for the first")
                 color: "#c9d6ea"
                 font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
@@ -995,7 +1030,7 @@ Rectangle {
                 y: 268
                 width: 300
                 height: 34
-                text: qsTr("secondi dopo l'accensione")
+                text: qsTr("seconds after power on")
                 color: "#c9d6ea"
                 font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
@@ -1006,7 +1041,7 @@ Rectangle {
                 y: 316
                 width: 912
                 height: 80
-                text: qsTr("Soglia: il valore oltre il quale scatta l'allarme. Isteresi: quanto il valore deve rientrare prima che l'allarme si spenga (evita lo sfarfallio). Ritardo: per quanti secondi il valore deve restare oltre la soglia prima che scatti. Lo stato a destra è quello vero della scheda; sul display lo mostri con SquareLine.")
+                text: qsTr("Threshold: the value beyond which the alarm goes on. Hysteresis: how much the value must come back before the alarm goes off (avoids flickering). Delay: how many seconds the value must stay beyond the threshold before the alarm goes on. The state on the right is the real one of the board.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1045,7 +1080,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Testi sul display")
+                text: qsTr("Texts on the display")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1058,7 +1093,7 @@ Rectangle {
                 y: 44
                 width: 200
                 height: 16
-                text: qsTr("Nome")
+                text: qsTr("Name")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1093,7 +1128,7 @@ Rectangle {
                 y: 62
                 width: 214
                 height: 34
-                text: qsTr("massimo 12 caratteri")
+                text: qsTr("at most 12 characters")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 verticalAlignment: Text.AlignVCenter
@@ -1105,7 +1140,7 @@ Rectangle {
                 y: 112
                 width: 200
                 height: 16
-                text: qsTr("Unità")
+                text: qsTr("Unit")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1140,7 +1175,7 @@ Rectangle {
                 y: 130
                 width: 394
                 height: 34
-                text: qsTr("massimo 4 byte: \"L\", \"bar\", \"°C\" vanno bene")
+                text: qsTr("at most 4 bytes: \"L\", \"bar\", \"°C\" are fine")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 verticalAlignment: Text.AlignVCenter
@@ -1152,7 +1187,7 @@ Rectangle {
                 y: 180
                 width: 200
                 height: 16
-                text: qsTr("Decimali")
+                text: qsTr("Decimals")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1241,7 +1276,7 @@ Rectangle {
                 y: 248
                 width: 300
                 height: 16
-                text: qsTr("In caso di guasto mostra")
+                text: qsTr("On fault show")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1265,7 +1300,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("\"- - -\" lampeggiante")
+                    text: qsTr("\"- - -\" blinking")
                     color: "#ffffff"
                     font.pixelSize: 13
                     font.bold: true
@@ -1288,7 +1323,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("Ultimo valore valido")
+                    text: qsTr("Last valid value")
                     color: "#ffffff"
                     font.pixelSize: 13
                     font.bold: true
@@ -1307,7 +1342,7 @@ Rectangle {
                 y: 316
                 width: 300
                 height: 16
-                text: qsTr("Luminosità del display")
+                text: qsTr("Display brightness")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1339,7 +1374,7 @@ Rectangle {
                 y: 378
                 width: 528
                 height: 20
-                text: qsTr("\"Invia alla scheda\" per provarli, \"Salva sulla scheda\" per tenerli. La luminosità si vede subito.")
+                text: qsTr("\"Send to board\" to try them, \"Save on board\" to keep them. The brightness is seen at once.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 elide: Text.ElideRight
@@ -1369,7 +1404,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Anteprima dei testi")
+                text: qsTr("Preview of the texts")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1429,7 +1464,7 @@ Rectangle {
                 y: 212
                 width: 336
                 height: 16
-                text: qsTr("Icona")
+                text: qsTr("Icon")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1447,7 +1482,7 @@ Rectangle {
                 y: 350
                 width: 336
                 height: 44
-                text: qsTr("Le icone sono nel firmware della scheda. Si invia con \"Invia alla scheda\", come nome e unità.")
+                text: qsTr("The icons are in the firmware of the board. It is sent with \"Send to board\", like name and unit.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1484,7 +1519,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Bus e messaggi")
+                text: qsTr("Bus and messages")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1497,7 +1532,7 @@ Rectangle {
                 y: 44
                 width: 120
                 height: 16
-                text: qsTr("Nodo")
+                text: qsTr("Node")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1537,7 +1572,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("Cambia nodo e riavvia")
+                    text: qsTr("Change node and restart")
                     color: "#ffffff"
                     font.pixelSize: 13
                     font.bold: true
@@ -1554,7 +1589,7 @@ Rectangle {
                 y: 102
                 width: 528
                 height: 32
-                text: qsTr("Salvato subito nella scheda, vale dopo il riavvio. Cambialo con una sola scheda alla volta sul bus: due schede con lo stesso nodo si disturbano.")
+                text: qsTr("Saved in the board at once, used after the restart. Change it with one board at a time on the bus: two boards with the same node disturb each other.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1565,7 +1600,7 @@ Rectangle {
                 y: 140
                 width: 400
                 height: 16
-                text: qsTr("Velocità del bus (kbit/s)")
+                text: qsTr("Bus speed (kbit/s)")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1681,7 +1716,7 @@ Rectangle {
 
                 Text {
                     anchors.fill: parent
-                    text: qsTr("Cambia velocità e riavvia")
+                    text: qsTr("Change speed and restart")
                     color: "#ffffff"
                     font.pixelSize: 13
                     font.bold: true
@@ -1699,7 +1734,7 @@ Rectangle {
                 y: 198
                 width: 528
                 height: 32
-                text: qsTr("Salvata subito nella scheda, vale dopo il riavvio. Anche BusWrench passa alla nuova velocità: le schede rimaste alla vecchia non si vedono più.")
+                text: qsTr("Saved in the board at once, used after the restart. BusWrench moves to the new speed too: the boards left at the old one are no longer seen.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -1710,7 +1745,7 @@ Rectangle {
                 y: 238
                 width: 400
                 height: 16
-                text: qsTr("Periodo del frame del sensore")
+                text: qsTr("Period of the sensor frame")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1746,7 +1781,7 @@ Rectangle {
                 y: 256
                 width: 394
                 height: 34
-                text: qsTr("ms (da 20 a 500). Meno ms = più traffico sul bus.")
+                text: qsTr("ms (20 to 500). Fewer ms = more traffic on the bus.")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 verticalAlignment: Text.AlignVCenter
@@ -1764,7 +1799,7 @@ Rectangle {
                 y: 308
                 width: 528
                 height: 18
-                text: qsTr("ID usati da questo nodo (si calcolano dal numero del nodo)")
+                text: qsTr("IDs used by this node (computed from the node number)")
                 color: "#8fa3bf"
                 font.pixelSize: 12
                 font.bold: true
@@ -1775,7 +1810,7 @@ Rectangle {
                 y: 330
                 width: 528
                 height: 72
-                text: qsTr("0x545   valore del sensore, ogni 100 ms\n0x645   comandi ricevuti dalla scheda\n0x6C5   risposte e heartbeat\n0x745   dati del file durante l'aggiornamento")
+                text: qsTr("0x545   sensor value, every 100 ms\n0x645   commands received by the board\n0x6C5   answers and heartbeat\n0x745   file data during the update")
                 color: "#c9d6ea"
                 font.family: "Consolas"
                 font.pixelSize: 12
@@ -1804,7 +1839,7 @@ Rectangle {
                 x: 16
                 y: 7
                 height: 20
-                text: qsTr("Frame del sensore (dal vivo)")
+                text: qsTr("Sensor frame (live)")
                 color: "#ffffff"
                 font.pixelSize: 14
                 font.bold: true
@@ -1840,7 +1875,7 @@ Rectangle {
                 y: 116
                 width: 336
                 height: 280
-                text: qsTr("Nessun frame ricevuto")
+                text: qsTr("No frame received")
                 color: "#c9d6ea"
                 font.family: "Consolas"
                 font.pixelSize: 12

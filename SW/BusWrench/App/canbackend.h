@@ -7,6 +7,7 @@
 #include "devicemodel.h"
 #include <QMap>
 #include <QPoint>
+#include <QVariant>
 
 class QCanBusDevice;
 class QCanBusFrame;
@@ -25,6 +26,8 @@ class QCanBusFrame;
  *   4. Receive incoming CAN frames and maintain the RX counter.
  *   5. Expose connection and reception information through Q_PROPERTY.
  *   6. Read, write and save the sensor parameters of the gauge boards.
+ *   7. Bus monitor: remembers the last frame of every ID seen on the bus,
+ *      used by the "Input" tab to pick the CAN signal of a gauge.
  *
  * The class does not contain any UI logic.
  * Communication with the QML frontend is handled through Qt properties
@@ -60,8 +63,13 @@ public:
 
     // QML-accessible property getters.
     bool connected() const { return m_connected; }
-    QString statusTitle() const { return m_title; }
-    QString statusDetail() const { return m_detail; }
+    // The texts are kept in English and translated here, so a change of
+    // language shows at once (see retranslate()). A text that is not in the
+    // translations (e.g. an error of the driver) is shown as it is.
+    QString statusTitle() const { return tr(m_title.toUtf8().constData()); }
+    QString statusDetail() const { return tr(m_detail.toUtf8().constData()); }
+    // Called when the language changes: QML reads the texts again.
+    void retranslate() { emit statusChanged(); }
     int rxCount() const { return m_rx; }
     QString lastFrame() const { return m_last; }
     DeviceModel *devices() { return m_devices; }
@@ -113,6 +121,18 @@ public:
     // Writes a text parameter (name or unit): it is cut in pieces of 4 bytes, one
     // frame each. Too long (in bytes, UTF-8) -> paramAck with status 5.
     Q_INVOKABLE void writeText(int nodeId, int param, const QString &text);
+    // Writes a parameter that the board reads as a float (factor and offset of
+    // the CAN input): the 4 bytes of the float travel in the value field.
+    Q_INVOKABLE void writeFloatParam(int nodeId, int param, double value);
+
+    // ---- Bus monitor (every ID seen on the bus) ----
+    // The IDs seen in the last 5 seconds, sorted: a list of
+    // {id, ext, text ("0x5E8" / "0x18FF0102"), hz (frames per second), dlc}.
+    // The IDs of the BusWrench protocol (0x600..0x7FF, standard) are left out.
+    Q_INVOKABLE QVariantList busIds() const;
+    // The last frame of one ID: {seen, bytes (list of numbers), dlc, hz, ageMs}.
+    // seen = false if the ID was never received.
+    Q_INVOKABLE QVariantMap busFrame(qint64 id, bool ext) const;
 
 signals:
     // Emitted whenever the adapter connection status or related information changes.
@@ -152,8 +172,8 @@ private:
     bool m_connected = false;
 
     // Connection status information exposed to QML.
-    QString m_title = QStringLiteral("USB-CAN non connesso");
-    QString m_detail = QStringLiteral("Nessun adattatore");
+    QString m_title = QStringLiteral("USB-CAN not connected");
+    QString m_detail = QStringLiteral("No adapter");
 
     // CAN reception statistics and last received frame.
     int m_rx = 0;
@@ -168,13 +188,27 @@ private:
     DeviceModel *m_devices = nullptr;
     // Decodes the sensor frame of one node (see send_sensor_value() in the firmware).
     void handleSensorFrame(quint8 node, const QByteArray &p);
+    // Bus monitor: stores the last frame of every ID.
+    void monitorFrame(const QCanBusFrame &f);
+
+    // Last frame of one ID seen on the bus, and the times of the frames of the
+    // last second (their number is the rate in frames per second).
+    struct BusId {
+        quint32 id = 0;
+        bool ext = false;
+        QByteArray data;
+        qint64 lastMs = 0;
+        QList<qint64> times;
+    };
+    QMap<quint64, BusId> m_bus;              // key: ID, plus bit 32 for 29-bit IDs
 
     // Last sensor frame received from one node.
     struct SensorData {
         bool valid = false;        // at least one frame was received
         int valueX10 = -1;         // value in tenths of the unit (-1 = no valid value yet)
         int mv = 0;                // voltage at the connector, in millivolts
-        quint8 flags = 0;          // bit0 sensor fault, bit1 low alarm, bit2 high alarm
+        quint8 flags = 0;          // bit0 no valid value, bit1 low alarm, bit2 high alarm,
+                                   // bit3 very low alarm, bit4 no CAN signal
         quint8 counter = 0;        // counter of the board (grows at every frame)
         qint64 lastMs = 0;         // PC time when the frame arrived
     };
@@ -203,6 +237,21 @@ private:
         int alarmDelay[3]   = { -1, -1, -1 };   // delay, tenths of a second
         int alarmStartup    = -1;               // seconds ignored after power on
         int periodMs = -1;                      // period of the sensor frame (-1 = not received yet)
+        // Display options and source of the value. An empty QVariant = not
+        // received yet (undefined in QML).
+        QVariant mainValue;        // big number: 0 = percent, 1 = value
+        QVariant peakMode;         // peak on the display: 0 none, 1 max, 2 min
+        bool inputSupported = true;   // false = the firmware has no CAN input
+        QVariant inSource;         // 0 = 0-5 V sensor, 1 = CAN signal
+        QVariant inCanId;          // CAN ID, bit 31 = 29-bit ID
+        QVariant inLayout;         // start bit, length, flags (see can_update_proto.h)
+        QVariant inFactor;         // factor (float on the board)
+        QVariant inOffset;         // offset (float on the board)
+        QVariant inTimeout;        // ms without frame -> "NO SIGNAL"
+        QVariant ringMin;          // value of the empty ring, tenths
+        QVariant ringMax;          // value of the full ring, tenths
+        QVariant peakMin;          // lowest value since power on, tenths
+        QVariant peakMax;          // highest value since power on, tenths
         int tableN = -1;           // number of points of the calibration table
         QMap<int, QPoint> table;   // point number -> (x = mV, y = value x10)
     };

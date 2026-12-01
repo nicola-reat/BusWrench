@@ -17,6 +17,7 @@ qt6_add_qml_module(BusWrenchContent
         "PageUpdate.ui.qml"
         "Screen01.ui.qml"
         "PageConfig.ui.qml"
+        "InputTab.qml"
     RESOURCES
         "images/buswrench-icon.svg"
         "images/circuit-board-White.svg"

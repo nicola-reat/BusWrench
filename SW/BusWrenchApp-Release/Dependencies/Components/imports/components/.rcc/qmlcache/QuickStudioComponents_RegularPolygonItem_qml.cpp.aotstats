@@ -120,7 +120,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "getPoints",
                             "line": 288,
                             "message": "function without return type annotation returns QVariantList. This may prevent proper compilation to Cpp."
@@ -152,7 +152,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 4000,
+                            "durationMicroseconds": 8000,
                             "functionName": "constructRoundedPolygonPath",
                             "line": 358,
                             "message": "Cannot load property length from call to method getPoints, returning QVariant."
@@ -160,7 +160,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 0,
+                            "durationMicroseconds": 1000,
                             "functionName": "clearPathElements",
                             "line": 446,
                             "message": "Cannot generate efficient code for LoadElement with non-numeric argument"

@@ -97,7 +97,7 @@ Rectangle {
             width: 190
             height: 52
             color: "#ffffff"
-            text: qsTr("Dispositivi")
+            text: qsTr("Devices")
             font.pixelSize: 16
             verticalAlignment: Text.AlignVCenter
             font.styleName: "Regular"
@@ -130,7 +130,7 @@ Rectangle {
             width: 190
             height: 52
             color: "#c9d6ea"
-            text: qsTr("Aggiornamento")
+            text: qsTr("Update")
             font.pixelSize: 16
             verticalAlignment: Text.AlignVCenter
         }
@@ -153,29 +153,7 @@ Rectangle {
             width: 190
             height: 52
             color: "#c9d6ea"
-            text: qsTr("Configurazione")
-            font.pixelSize: 16
-            verticalAlignment: Text.AlignVCenter
-        }
-
-        Image {
-            id: ico_log
-            x: 32
-            y: 306
-            source: "images/ico_log.svg"
-            sourceSize.height: 24
-            sourceSize.width: 24
-            fillMode: Image.PreserveAspectFit
-        }
-
-        Text {
-            id: txtLog
-            x: 68
-            y: 290
-            width: 190
-            height: 52
-            color: "#c9d6ea"
-            text: qsTr("Log")
+            text: qsTr("Configuration")
             font.pixelSize: 16
             verticalAlignment: Text.AlignVCenter
         }
@@ -183,11 +161,11 @@ Rectangle {
         Text {
             id: txtSettings
             x: 68
-            y: 350
+            y: 290
             width: 190
             height: 52
             color: "#c9d6ea"
-            text: qsTr("Impostazioni")
+            text: qsTr("Settings")
             font.pixelSize: 16
             verticalAlignment: Text.AlignVCenter
         }
@@ -210,7 +188,7 @@ Rectangle {
                 width: 200
                 height: 22
                 color: "#22c55e"
-                text: qsTr("USB-CAN connesso")
+                text: qsTr("USB-CAN connected")
                 font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
                 font.weight: Font.Bold
@@ -251,7 +229,7 @@ Rectangle {
         Image {
             id: ico_settings
             x: 32
-            y: 366
+            y: 306
             source: "images/ico_settings.svg"
             sourceSize.height: 24
             sourceSize.width: 24
@@ -304,17 +282,9 @@ Rectangle {
         }
 
         MouseArea {
-            id: maLog
-            x: 12
-            y: 290
-            width: 256
-            height: 52
-        }
-
-        MouseArea {
             id: maSettings
             x: 12
-            y: 350
+            y: 290
             width: 256
             height: 52
 
@@ -373,11 +343,6 @@ Rectangle {
             }
 
             PropertyChanges {
-                target: txtLog
-                color: "#c9d6ea"
-            }
-
-            PropertyChanges {
                 target: txtSettings
                 color: "#c9d6ea"
             }
@@ -400,7 +365,7 @@ Rectangle {
 
             PropertyChanges {
                 target: menuSel
-                y: 350
+                y: 290
             }
 
             PropertyChanges {
