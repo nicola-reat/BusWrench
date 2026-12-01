@@ -32,7 +32,7 @@
                         {
                             "codegenResult": 2,
                             "column": 9,
-                            "durationMicroseconds": 4000,
+                            "durationMicroseconds": 1000,
                             "functionName": "reparenting",
                             "line": 63,
                             "message": "Cannot generate efficient code for storing an array in a non-sequence type"

@@ -48,7 +48,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 3000,
+                            "durationMicroseconds": 2000,
                             "functionName": "calculateBoundingBox",
                             "line": 64,
                             "message": "Instruction \"generate_CmpInstanceOf\" not implemented"

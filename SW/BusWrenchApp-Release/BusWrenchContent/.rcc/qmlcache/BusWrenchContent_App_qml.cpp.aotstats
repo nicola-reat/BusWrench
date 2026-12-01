@@ -480,7 +480,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 9000,
+                            "durationMicroseconds": 6000,
                             "functionName": "fillCfgFields",
                             "line": 417,
                             "message": "Cannot access value for name can"
@@ -2528,7 +2528,7 @@
                         {
                             "codegenResult": 2,
                             "column": 28,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "color",
                             "line": 1030,
                             "message": "Cannot generate efficient code for call to untyped JavaScript function"
@@ -3640,7 +3640,7 @@
                         {
                             "codegenResult": 2,
                             "column": 9,
-                            "durationMicroseconds": 19000,
+                            "durationMicroseconds": 13000,
                             "functionName": "onClicked",
                             "line": 1675,
                             "message": "Cannot load property mv from conversion to QVariant."
@@ -3992,7 +3992,7 @@
                         {
                             "codegenResult": 2,
                             "column": 9,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "readPoints",
                             "line": 2033,
                             "message": "function without return type annotation returns QVariantList. This may prevent proper compilation to Cpp."
@@ -4032,7 +4032,7 @@
                         {
                             "codegenResult": 2,
                             "column": 18,
-                            "durationMicroseconds": 8000,
+                            "durationMicroseconds": 5000,
                             "functionName": "onPaint",
                             "line": 2083,
                             "message": "Cannot load property length from call to method readPoints, returning QVariant."
@@ -4072,7 +4072,7 @@
                         {
                             "codegenResult": 2,
                             "column": 32,
-                            "durationMicroseconds": 3000,
+                            "durationMicroseconds": 2000,
                             "functionName": "onPositionChanged",
                             "line": 2210,
                             "message": "Cannot generate efficient code for call to untyped JavaScript function"

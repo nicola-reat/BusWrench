@@ -168,7 +168,7 @@
                         {
                             "codegenResult": 2,
                             "column": 5,
-                            "durationMicroseconds": 18000,
+                            "durationMicroseconds": 10000,
                             "functionName": "send",
                             "line": 237,
                             "message": "Cannot generate efficient code for call to untyped JavaScript function"
@@ -184,7 +184,7 @@
                         {
                             "codegenResult": 2,
                             "column": 22,
-                            "durationMicroseconds": 1000,
+                            "durationMicroseconds": 0,
                             "functionName": "onTriggered",
                             "line": 267,
                             "message": "Cannot generate efficient code for call to untyped JavaScript function"

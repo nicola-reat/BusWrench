@@ -27,7 +27,7 @@
                             "durationMicroseconds": 0,
                             "functionName": "fontPath",
                             "line": 25,
-                            "message": "Cannot access value for name relativeFontDirectory"
+                            "message": "Could not find property \"fontPath\"."
                         }
                     ],
                     "filePath": "C:/Git/BusWrench/SW/BusWrench/BusWrench/Constants.qml"

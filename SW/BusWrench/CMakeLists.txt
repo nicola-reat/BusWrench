@@ -5,6 +5,12 @@ option(BUILD_QDS_COMPONENTS "Build design studio components" ON)
 
 project(BusWrenchApp LANGUAGES CXX)
 
+# Version of BusWrench, used in the name of the release package. It is NOT put
+# in project(): the Qt Design Studio components (Dependencies/Components) take
+# PROJECT_VERSION as the version of their QML modules, and with 1.0.0 some of
+# their types (e.g. StudioApplication, added in 6.2) would not exist.
+set(BUSWRENCH_VERSION "1.0.0")
+
 # Needed so CMake can compile the .rc file (icon of the .exe) on Windows
 if(WIN32)
     enable_language(RC)
@@ -131,6 +137,40 @@ if(WIN32 AND DEPLOY_QT_ON_BUILD)
                     --qmldir "${CMAKE_CURRENT_SOURCE_DIR}"
                     "$<TARGET_FILE:${CMAKE_PROJECT_NAME}>"
             COMMENT "windeployqt: copying the Qt libraries next to the exe"
+        )
+
+        # Release package: "release_zip" builds a clean folder with only what the
+        # program needs (exe, PCAN-Basic DLL, Qt libraries, plugins and QML modules)
+        # and compresses it in BusWrench-<version>-win64.zip, in the build folder.
+        # Build it from Qt Creator with the Release kit ("cm release_zip" in the
+        # Locator, Ctrl+K).
+        set(RELEASE_NAME "BusWrench-${BUSWRENCH_VERSION}-win64")
+        set(RELEASE_ROOT "${CMAKE_BINARY_DIR}/release")
+        set(RELEASE_DIR  "${RELEASE_ROOT}/${RELEASE_NAME}")
+        add_custom_target(release_zip
+            COMMAND ${CMAKE_COMMAND} -E rm -rf "${RELEASE_ROOT}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${RELEASE_DIR}"
+            COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${CMAKE_PROJECT_NAME}>" "${RELEASE_DIR}"
+            COMMAND ${CMAKE_COMMAND} -E copy "${PCAN_BASIC_DIR}/Bin/PCANBasic.dll" "${RELEASE_DIR}"
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                    $<IF:$<CONFIG:Debug>,--debug,--release>
+                    --no-translations
+                    --no-system-d3d-compiler
+                    --no-opengl-sw
+                    --qmldir "${CMAKE_CURRENT_SOURCE_DIR}"
+                    "${RELEASE_DIR}/$<TARGET_FILE_NAME:${CMAKE_PROJECT_NAME}>"
+            # The qml folder of the build also holds the QML modules built by this
+            # project (BusWrench, BusWrenchContent, the Qt Design Studio components):
+            # windeployqt only knows the ones installed with Qt, so the whole folder
+            # is copied over the one it made.
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                    "${CMAKE_BINARY_DIR}/qml"
+                    "${RELEASE_DIR}/qml"
+            COMMAND ${CMAKE_COMMAND} -E chdir "${RELEASE_ROOT}"
+                    ${CMAKE_COMMAND} -E tar cf "${CMAKE_BINARY_DIR}/${RELEASE_NAME}.zip" --format=zip "${RELEASE_NAME}"
+            DEPENDS ${CMAKE_PROJECT_NAME}
+            COMMENT "Release package: ${RELEASE_NAME}.zip"
+            VERBATIM
         )
     else()
         message(WARNING "windeployqt not found: the Qt libraries are not copied")

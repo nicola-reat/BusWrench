@@ -8,7 +8,7 @@
                         {
                             "codegenResult": 0,
                             "column": 13,
-                            "durationMicroseconds": 7000,
+                            "durationMicroseconds": 4000,
                             "functionName": "height",
                             "line": 15,
                             "message": ""

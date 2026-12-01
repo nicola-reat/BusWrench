@@ -1,4 +1,5 @@
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp.dir
+C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/release_zip.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp_qmlimportscan.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/BusWrenchApp_lupdate.dir
 C:/Git/BusWrench/SW/BusWrenchApp-Release/CMakeFiles/update_translations.dir
