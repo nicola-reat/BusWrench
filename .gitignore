@@ -1,0 +1,9 @@
+# Build folders created by Qt Creator / CMake
+SW/BusWrenchApp-*/
+GUI/BusWrenchApp-*/
+build/
+
+# Personal settings of Qt Creator and Qt Design Studio
+*.user
+.qtcreator/
+*.qtds

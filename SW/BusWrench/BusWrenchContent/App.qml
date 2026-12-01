@@ -2465,7 +2465,7 @@ Window {
             border.width: 2
         }
     }
-    /* ---------- Configuration page: Ingresso tab ---------- */
+    /* ---------- Configuration page: Input tab ---------- */
 
     // The whole tab is in InputTab.qml; it is placed in the "tabInput" area of the page.
     InputTab {

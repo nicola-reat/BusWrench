@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/qt-project.org/imports/QtQuickUltralite/Profiling">
-    <file alias="qmldir">C:/Git/BusWrench/SW/BusWrenchApp-Release/qml/QtQuickUltralite/Profiling/qmldir</file>
-  </qresource>
-</RCC>
-
