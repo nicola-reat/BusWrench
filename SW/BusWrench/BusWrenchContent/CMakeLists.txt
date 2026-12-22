@@ -18,6 +18,7 @@ qt6_add_qml_module(BusWrenchContent
         "Screen01.ui.qml"
         "PageConfig.ui.qml"
         "InputTab.qml"
+        "PagePdmConfig.qml"
     RESOURCES
         "images/buswrench-icon.svg"
         "images/circuit-board-White.svg"
@@ -57,5 +58,3 @@ qt6_add_qml_module(BusWrenchContent
         "images/gauge/08_brake_temp.png"
         "images/gauge/09_engine.png"
 )
-
-

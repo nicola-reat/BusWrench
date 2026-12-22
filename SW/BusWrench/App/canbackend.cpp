@@ -393,6 +393,8 @@ void CanBackend::handleFrame(const QCanBusFrame &f)
             emit actionResult(node, quint8(p[1]), quint8(p[2]));
         break;
     case 0xB0:                                    // PARAM_VALUE: [0xB0, param, index, 0, value x4]
+        if (m_externalParams.contains(node))
+            break;                                // a PDM: handled by PdmConfig
         if (p.size() >= 8) {
             const quint32 value = quint32(quint8(p[4]))
             | (quint32(quint8(p[5])) << 8)
@@ -402,6 +404,8 @@ void CanBackend::handleFrame(const QCanBusFrame &f)
         }
         break;
     case 0xB1:                                    // PARAM_ACK: [0xB1, command, param, status]
+        if (m_externalParams.contains(node))
+            break;                                // a PDM: handled by PdmConfig
         if (p.size() >= 4)
             handleParamAck(node, quint8(p[1]), quint8(p[2]), quint8(p[3]));
         break;
@@ -918,4 +922,13 @@ QVariantMap CanBackend::busFrame(qint64 id, bool ext) const
     m["hz"]    = rateOf(b.times, now);
     m["ageMs"] = now - b.lastMs;
     return m;
+}
+
+// Marks a node whose parameter answers are handled by another object (PdmConfig).
+void CanBackend::setExternalParams(int nodeId, bool external)
+{
+    if (external)
+        m_externalParams.insert(nodeId);
+    else
+        m_externalParams.remove(nodeId);
 }

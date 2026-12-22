@@ -1531,4 +1531,585 @@
         <translation>Il file non è per ESP32-S3 (chip %1)</translation>
     </message>
 </context>
+<context>
+    <name>PagePdmConfig</name>
+    <message>
+        <source>Starting</source>
+        <translation>Avvio</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nessuno</translation>
+    </message>
+    <message>
+        <source>Output fault</source>
+        <translation>Guasto uscita</translation>
+    </message>
+    <message>
+        <source>Temperature</source>
+        <translation>Temperatura</translation>
+    </message>
+    <message>
+        <source>Battery low</source>
+        <translation>Batteria bassa</translation>
+    </message>
+    <message>
+        <source>Sleep</source>
+        <translation>Riposo</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Blu</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rosso</translation>
+    </message>
+    <message>
+        <source>Yellow</source>
+        <translation>Giallo</translation>
+    </message>
+    <message>
+        <source>Amber</source>
+        <translation>Ambra</translation>
+    </message>
+    <message>
+        <source>Cyan</source>
+        <translation>Ciano</translation>
+    </message>
+    <message>
+        <source>Magenta</source>
+        <translation>Magenta</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>Bianco</translation>
+    </message>
+    <message>
+        <source>PDM </source>
+        <translation>PDM </translation>
+    </message>
+    <message>
+        <source>CAN_PDM · STM32 · node </source>
+        <translation>CAN_PDM · STM32 · nodo </translation>
+    </message>
+    <message>
+        <source> · settings from FRAM (copy %1, saved %2 times)</source>
+        <translation> · impostazioni dalla FRAM (copia %1, salvata %2 volte)</translation>
+    </message>
+    <message>
+        <source> · factory values (FRAM empty)</source>
+        <translation> · valori di fabbrica (FRAM vuota)</translation>
+    </message>
+    <message>
+        <source> · factory values (FRAM error)</source>
+        <translation> · valori di fabbrica (errore FRAM)</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Online</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Offline</translation>
+    </message>
+    <message>
+        <source>Read from board</source>
+        <translation>Leggi dalla scheda</translation>
+    </message>
+    <message>
+        <source>Send to board</source>
+        <translation>Invia alla scheda</translation>
+    </message>
+    <message>
+        <source>Save on board</source>
+        <translation>Salva sulla scheda</translation>
+    </message>
+    <message>
+        <source>Working... %1 %</source>
+        <translation>In corso... %1 %</translation>
+    </message>
+    <message>
+        <source>No changes</source>
+        <translation>Nessuna modifica</translation>
+    </message>
+    <message>
+        <source>Values not read yet</source>
+        <translation>Valori non ancora letti</translation>
+    </message>
+    <message>
+        <source>Factory</source>
+        <translation>Fabbrica</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Batteria</translation>
+    </message>
+    <message>
+        <source>Total current</source>
+        <translation>Corrente totale</translation>
+    </message>
+    <message>
+        <source>Board temperature</source>
+        <translation>Temperatura scheda</translation>
+    </message>
+    <message>
+        <source>Load shedding</source>
+        <translation>Distacco carichi</translation>
+    </message>
+    <message>
+        <source>Outputs</source>
+        <translation>Uscite</translation>
+    </message>
+    <message>
+        <source>Protection</source>
+        <translation>Protezioni</translation>
+    </message>
+    <message>
+        <source>CAN</source>
+        <translation>CAN</translation>
+    </message>
+    <message>
+        <source>Keypad</source>
+        <translation>Keypad</translation>
+    </message>
+    <message>
+        <source>Inputs</source>
+        <translation>Ingressi</translation>
+    </message>
+    <message>
+        <source> (soon)</source>
+        <translation> (presto)</translation>
+    </message>
+    <message>
+        <source>Values not read: press &quot;Read from board&quot;</source>
+        <translation>Valori non letti: premi &quot;Leggi dalla scheda&quot;</translation>
+    </message>
+    <message>
+        <source>The board is offline</source>
+        <translation>La scheda è offline</translation>
+    </message>
+    <message>
+        <source>Out</source>
+        <translation>Usc.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>State · current</source>
+        <translation>Stato · corrente</translation>
+    </message>
+    <message>
+        <source>Continuous A</source>
+        <translation>Continua A</translation>
+    </message>
+    <message>
+        <source>Inrush A · s</source>
+        <translation>Spunto A · s</translation>
+    </message>
+    <message>
+        <source>Short A</source>
+        <translation>Corto A</translation>
+    </message>
+    <message>
+        <source>Open load A</source>
+        <translation>Open load A</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Priorità</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Tasto</translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation>Usata</translation>
+    </message>
+    <message>
+        <source>FAULT</source>
+        <translation>GUASTO</translation>
+    </message>
+    <message>
+        <source>ON</source>
+        <translation>ON</translation>
+    </message>
+    <message>
+        <source>OFF</source>
+        <translation>OFF</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>per</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Alta</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Bassa</translation>
+    </message>
+    <message>
+        <source>Battery voltage</source>
+        <translation>Tensione batteria</translation>
+    </message>
+    <message>
+        <source>Outputs switched off by priority when the board gets hot</source>
+        <translation>Uscite spente per priorità quando la scheda scalda</translation>
+    </message>
+    <message>
+        <source>Outputs switched off by priority when the battery is low</source>
+        <translation>Uscite spente per priorità quando la batteria è bassa</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Livello</translation>
+    </message>
+    <message>
+        <source>Off above °C</source>
+        <translation>Spegni sopra °C</translation>
+    </message>
+    <message>
+        <source>Off below V</source>
+        <translation>Spegni sotto V</translation>
+    </message>
+    <message>
+        <source>On below °C</source>
+        <translation>Riaccendi sotto °C</translation>
+    </message>
+    <message>
+        <source>On above V</source>
+        <translation>Riaccendi sopra V</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Avviso</translation>
+    </message>
+    <message>
+        <source>Low priority</source>
+        <translation>Priorità bassa</translation>
+    </message>
+    <message>
+        <source>Medium priority</source>
+        <translation>Priorità media</translation>
+    </message>
+    <message>
+        <source>All outputs</source>
+        <translation>Tutte le uscite</translation>
+    </message>
+    <message>
+        <source>ALERT LED</source>
+        <translation>LED ALLARME</translation>
+    </message>
+    <message>
+        <source>Calibration</source>
+        <translation>Calibrazione</translation>
+    </message>
+    <message>
+        <source>× measured</source>
+        <translation>× misurata</translation>
+    </message>
+    <message>
+        <source>hysteresis °C</source>
+        <translation>isteresi °C</translation>
+    </message>
+    <message>
+        <source>No live value</source>
+        <translation>Nessun valore dal vivo</translation>
+    </message>
+    <message>
+        <source>Now %1 °C</source>
+        <translation>Adesso %1 °C</translation>
+    </message>
+    <message>
+        <source>Now %1 V</source>
+        <translation>Adesso %1 V</translation>
+    </message>
+    <message>
+        <source>Fault detection</source>
+        <translation>Rilevamento guasti</translation>
+    </message>
+    <message>
+        <source>Short circuit confirmed after</source>
+        <translation>Cortocircuito confermato dopo</translation>
+    </message>
+    <message>
+        <source>ms</source>
+        <translation>ms</translation>
+    </message>
+    <message>
+        <source>Open load confirmed after</source>
+        <translation>Open load confermato dopo</translation>
+    </message>
+    <message>
+        <source>Open load checked</source>
+        <translation>Open load controllato</translation>
+    </message>
+    <message>
+        <source>ms after switch-on</source>
+        <translation>ms dopo l'accensione</translation>
+    </message>
+    <message>
+        <source>Identity on the bus</source>
+        <translation>Identità sul bus</translation>
+    </message>
+    <message>
+        <source>The same firmware runs on PDM_1 and PDM_2: these values tell them apart</source>
+        <translation>Lo stesso firmware gira su PDM_1 e PDM_2: questi valori le distinguono</translation>
+    </message>
+    <message>
+        <source>Node (BusWrench)</source>
+        <translation>Nodo (BusWrench)</translation>
+    </message>
+    <message>
+        <source>Apply node</source>
+        <translation>Applica nodo</translation>
+    </message>
+    <message>
+        <source>Telemetry first ID</source>
+        <translation>Primo ID telemetria</translation>
+    </message>
+    <message>
+        <source>frames %1 … %2</source>
+        <translation>messaggi %1 … %2</translation>
+    </message>
+    <message>
+        <source>Telemetry period</source>
+        <translation>Periodo telemetria</translation>
+    </message>
+    <message>
+        <source>Keypad address</source>
+        <translation>Indirizzo keypad</translation>
+    </message>
+    <message>
+        <source>Node change: saved at once, used after a restart. BusWrench restarts the board and scans the bus again. Put a new board alone on the bus the first time.</source>
+        <translation>Cambio nodo: salvato subito, usato dopo un riavvio. BusWrench riavvia la scheda e rifà la scansione. La prima volta metti una scheda nuova da sola sul bus.</translation>
+    </message>
+    <message>
+        <source>Frames sent by this PDM</source>
+        <translation>Messaggi inviati da questa PDM</translation>
+    </message>
+    <message>
+        <source>Status · battery · temperature</source>
+        <translation>Stato · batteria · temperatura</translation>
+    </message>
+    <message>
+        <source>High outputs H1–H3 · faults</source>
+        <translation>Uscite alte H1–H3 · guasti</translation>
+    </message>
+    <message>
+        <source>Medium outputs M1–M2 · faults</source>
+        <translation>Uscite medie M1–M2 · guasti</translation>
+    </message>
+    <message>
+        <source>Low outputs L1–L2 · faults</source>
+        <translation>Uscite basse L1–L2 · guasti</translation>
+    </message>
+    <message>
+        <source>Low outputs L3–L4 · faults</source>
+        <translation>Uscite basse L3–L4 · guasti</translation>
+    </message>
+    <message>
+        <source>Settings memory</source>
+        <translation>Memoria impostazioni</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Origine</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Salvata</translation>
+    </message>
+    <message>
+        <source>Layout version</source>
+        <translation>Versione struttura</translation>
+    </message>
+    <message>
+        <source>Node in use now</source>
+        <translation>Nodo in uso adesso</translation>
+    </message>
+    <message>
+        <source>FRAM · copy A</source>
+        <translation>FRAM · copia A</translation>
+    </message>
+    <message>
+        <source>FRAM · copy B</source>
+        <translation>FRAM · copia B</translation>
+    </message>
+    <message>
+        <source>Factory values (FRAM empty)</source>
+        <translation>Valori di fabbrica (FRAM vuota)</translation>
+    </message>
+    <message>
+        <source>Factory values (FRAM error)</source>
+        <translation>Valori di fabbrica (errore FRAM)</translation>
+    </message>
+    <message>
+        <source>%1 times</source>
+        <translation>%1 volte</translation>
+    </message>
+    <message>
+        <source>free</source>
+        <translation>libero</translation>
+    </message>
+    <message>
+        <source>Key %1</source>
+        <translation>Tasto %1</translation>
+    </message>
+    <message>
+        <source>Outputs of this PDM switched by the key (click to add or remove)</source>
+        <translation>Uscite di questa PDM comandate dal tasto (clic per aggiungere o togliere)</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
+    </message>
+    <message>
+        <source>Toggle (momentary: soon)</source>
+        <translation>Interruttore (a pulsante: presto)</translation>
+    </message>
+    <message>
+        <source>LED when on</source>
+        <translation>LED quando accesa</translation>
+    </message>
+    <message>
+        <source>LED when off</source>
+        <translation>LED quando spenta</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Spento</translation>
+    </message>
+    <message>
+        <source>Brightness</source>
+        <translation>Luminosità</translation>
+    </message>
+    <message>
+        <source>LED on a fault (fixed)</source>
+        <translation>LED in caso di guasto (fisso)</translation>
+    </message>
+    <message>
+        <source>Open load</source>
+        <translation>Open load</translation>
+    </message>
+    <message>
+        <source>yellow, blinking</source>
+        <translation>giallo, lampeggiante</translation>
+    </message>
+    <message>
+        <source>Overcurrent</source>
+        <translation>Sovracorrente</translation>
+    </message>
+    <message>
+        <source>amber, blinking</source>
+        <translation>ambra, lampeggiante</translation>
+    </message>
+    <message>
+        <source>Short circuit</source>
+        <translation>Cortocircuito</translation>
+    </message>
+    <message>
+        <source>red, blinking</source>
+        <translation>rosso, lampeggiante</translation>
+    </message>
+    <message>
+        <source>Factory values?</source>
+        <translation>Valori di fabbrica?</translation>
+    </message>
+    <message>
+        <source>Every setting of this PDM goes back to the factory value and is saved. Node, telemetry ID and keypad address are kept.</source>
+        <translation>Ogni impostazione di questa PDM torna al valore di fabbrica e viene salvata. Nodo, ID della telemetria e indirizzo del keypad restano.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Restore factory values</source>
+        <translation>Ripristina valori di fabbrica</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n change(s) not written to the board</source>
+        <translation>
+            <numerusform>%n modifica non scritta nella scheda</numerusform>
+            <numerusform>%n modifiche non scritte nella scheda</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>PdmConfig</name>
+    <message>
+        <source>No changes to send</source>
+        <translation>Nessuna modifica da inviare</translation>
+    </message>
+    <message>
+        <source>Send the changes to the board first</source>
+        <translation>Prima invia le modifiche alla scheda</translation>
+    </message>
+    <message>
+        <source>The node must be between 0x01 and 0x7E</source>
+        <translation>Il nodo deve essere tra 0x01 e 0x7E</translation>
+    </message>
+    <message>
+        <source>USB-CAN not connected</source>
+        <translation>USB-CAN non collegato</translation>
+    </message>
+    <message>
+        <source>%1 values did not arrive from the board: read again</source>
+        <translation>%1 valori non sono arrivati dalla scheda: leggi di nuovo</translation>
+    </message>
+    <message>
+        <source>%1 values refused by the board: they do not fit with the other values (red)</source>
+        <translation>%1 valori rifiutati dalla scheda: non vanno bene con gli altri valori (in rosso)</translation>
+    </message>
+    <message>
+        <source>%1 values got no answer from the board</source>
+        <translation>%1 valori senza risposta dalla scheda</translation>
+    </message>
+    <message>
+        <source>Written to the board (not saved yet)</source>
+        <translation>Scritto nella scheda (non ancora salvato)</translation>
+    </message>
+    <message>
+        <source>The board does not answer</source>
+        <translation>La scheda non risponde</translation>
+    </message>
+    <message>
+        <source>The board refused the node (code %1)</source>
+        <translation>La scheda ha rifiutato il nodo (codice %1)</translation>
+    </message>
+    <message>
+        <source>Saved in the memory of the board</source>
+        <translation>Salvato nella memoria della scheda</translation>
+    </message>
+    <message>
+        <source>Memory error on the board: not saved</source>
+        <translation>Errore di memoria sulla scheda: non salvato</translation>
+    </message>
+    <message>
+        <source>Not saved: some values do not fit together (code %1)</source>
+        <translation>Non salvato: alcuni valori non vanno bene insieme (codice %1)</translation>
+    </message>
+    <message>
+        <source>Factory values restored and saved</source>
+        <translation>Valori di fabbrica ripristinati e salvati</translation>
+    </message>
+    <message>
+        <source>Factory values not saved (code %1)</source>
+        <translation>Valori di fabbrica non salvati (codice %1)</translation>
+    </message>
+</context>
 </TS>

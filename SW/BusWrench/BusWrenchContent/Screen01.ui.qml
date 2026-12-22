@@ -16,6 +16,10 @@ Rectangle {
     color: "#0b1626"
     property alias pageDetails: pageDetails
     property alias pageConfig: pageConfig
+    property alias pagePdmConfig: pagePdmConfig
+    // Configuration page to show: false = CAN_GAUGE (pageConfig), true = CAN_PDM (pagePdmConfig).
+    // Set by App.qml from the chip of the selected board.
+    property bool configIsPdm: false
 
     property alias canStatusError: canStatusError
     property alias canStatusCheck: canStatusCheck
@@ -323,6 +327,13 @@ Rectangle {
         y: 0
         visible: false
     }
+
+    PagePdmConfig {
+        id: pagePdmConfig
+        x: 280
+        y: 0
+        visible: false
+    }
     states: [
         State {
             name: "update"
@@ -416,7 +427,12 @@ Rectangle {
 
             PropertyChanges {
                 target: pageConfig
-                visible: true
+                visible: !rectangle.configIsPdm
+            }
+
+            PropertyChanges {
+                target: pagePdmConfig
+                visible: rectangle.configIsPdm
             }
         }
     ]

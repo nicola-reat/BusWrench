@@ -2,6 +2,7 @@
 #define CANBACKEND_H
 
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QTimer>
 #include "devicemodel.h"
@@ -134,6 +135,11 @@ public:
     // seen = false if the ID was never received.
     Q_INVOKABLE QVariantMap busFrame(qint64 id, bool ext) const;
 
+    // ---- Parameters handled by another object (PdmConfig) ----
+    // For a node marked here, the parameter answers (0xB0 VALUE, 0xB1 ACK) are
+    // not interpreted as gauge parameters: they only go out with frameReceived().
+    void setExternalParams(int nodeId, bool external);
+
 signals:
     // Emitted whenever the adapter connection status or related information changes.
     void statusChanged();
@@ -208,7 +214,7 @@ private:
         int valueX10 = -1;         // value in tenths of the unit (-1 = no valid value yet)
         int mv = 0;                // voltage at the connector, in millivolts
         quint8 flags = 0;          // bit0 no valid value, bit1 low alarm, bit2 high alarm,
-                                   // bit3 very low alarm, bit4 no CAN signal
+        // bit3 very low alarm, bit4 no CAN signal
         quint8 counter = 0;        // counter of the board (grows at every frame)
         qint64 lastMs = 0;         // PC time when the frame arrived
     };
@@ -256,6 +262,7 @@ private:
         QMap<int, QPoint> table;   // point number -> (x = mV, y = value x10)
     };
     QMap<int, SensorParams> m_params;        // node ID -> its parameters
+    QSet<int> m_externalParams;              // nodes whose parameters are handled by PdmConfig
 
     // A VALUE answer (0xB0) of a board: stores it and, if it is the number of
     // points of the table, asks for the points too.

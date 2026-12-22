@@ -36,6 +36,8 @@ qt_add_executable(${CMAKE_PROJECT_NAME}
     App/updatemanager.h App/updatemanager.cpp
     App/appsettings.h App/appsettings.cpp
     App/nodeconfig.h App/nodeconfig.cpp
+    App/pdmconfig.h App/pdmconfig.cpp
+    App/pdm_param_ids.h
 )
 
 # Italian translation: i18n/buswrench_it.ts is compiled into buswrench_it.qm

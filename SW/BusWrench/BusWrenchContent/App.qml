@@ -315,6 +315,10 @@ Window {
     // ("0x45" -> 69), or -1 if no card is selected.
     readonly property int cfgNode: selectedCard ? parseInt(selectedCard.nodeId) : -1
 
+    // The selected board is a CAN_PDM (STM32): the Configuration entry shows
+    // PagePdmConfig instead of the gauge page, and the gauge logic below stays quiet.
+    readonly property bool cfgIsPdm: selChipId === 2
+
     // Selected tab: 0 Sensor, 1 Display, 2 Alarms, 3 CAN, 4 Input.
     property int cfgTab: 0
 
@@ -812,6 +816,14 @@ Window {
         pageDetails.actCopyUid.color: window.hoverBg(pageDetails.maActCopyUid.containsMouse, true)
 
         // ---- Configuration page: header ----
+        // Configuration entry: CAN_PDM page or CAN_GAUGE page, from the chip of the board.
+        configIsPdm: window.cfgIsPdm
+        pagePdmConfig.node: window.cfgIsPdm ? window.cfgNode : -1
+        pagePdmConfig.boardName: window.selectedCard ? window.selectedCard.deviceName : ""
+        pagePdmConfig.online: window.selOnline
+        pagePdmConfig.active: mainScreen.state === "config" && window.cfgIsPdm
+        pagePdmConfig.decSep: window.decSep
+
         pageConfig.cName.text: window.selectedCard ? window.selectedCard.deviceName
                                                    : qsTr("No device")
         pageConfig.cSub.text: window.selectedCard === null
@@ -1225,6 +1237,22 @@ Window {
         }
     }
 
+    /* ---------- Configuration page of a CAN_PDM board ---------- */
+
+    // Messages of the PDM page (written, saved, refused values, ...).
+    // A new node ID is saved by the board at once and used after a restart:
+    // restart the board, scan again and select it with its new ID.
+    Connections {
+        target: pdm
+        function onMessage(text, error) { window.showToast(text, error) }
+        function onNodeSaved(newNode) {
+            window.showToast(qsTr("Node saved: the board restarts as ") + window.hexId(newNode))
+            window.preferredNode = window.hexId(newNode)
+            can.sendAction(window.cfgNode, window.cmdReboot)
+            rescanTimer.restart()
+        }
+    }
+
     /* ---------- Devices page actions ---------- */
 
     // Clicking "Scan" sends the SCAN command on the bus.
@@ -1552,13 +1580,13 @@ Window {
     Connections {
         target: can
         function onSensorParamsChanged(nodeId) {
-            if (nodeId !== window.cfgNode)
+            if (nodeId !== window.cfgNode || window.cfgIsPdm)
                 return
             window.fillCfgFields()
             window.cfgDirty = false
         }
         function onParamAck(nodeId, cmd, param, status) {
-            if (nodeId !== window.cfgNode)
+            if (nodeId !== window.cfgNode || window.cfgIsPdm)
                 return
             if (status !== 0) {
                 window.cfgNodeTarget = -1
@@ -1641,7 +1669,7 @@ Window {
         window.cfgBright = -1                 // the brightness of the new board is read again
         window.cfgIcon = -1                   // and its icon
         inputTab.forget()                     // and its source of the value
-        if (mainScreen.state === "config" && cfgNode >= 0)
+        if (mainScreen.state === "config" && cfgNode >= 0 && !cfgIsPdm)
             can.readSensorParams(cfgNode)
     }
 
@@ -1665,7 +1693,7 @@ Window {
     Connections {
         target: mainScreen
         function onStateChanged() {
-            if (mainScreen.state === "config" && window.cfgNode >= 0) {
+            if (mainScreen.state === "config" && window.cfgNode >= 0 && !window.cfgIsPdm) {
                 window.cfgDirty = false
                 inputTab.forget()
                 can.readSensorParams(window.cfgNode)
@@ -1700,13 +1728,13 @@ Window {
     Connections {
         target: can
         function onSensorParamsChanged(nodeId) {
-            if (nodeId !== window.cfgNode)
+            if (nodeId !== window.cfgNode || window.cfgIsPdm)
                 return
             window.fillCfgFields()
             window.cfgDirty = false
         }
         function onParamAck(nodeId, cmd, param, status) {
-            if (nodeId !== window.cfgNode)
+            if (nodeId !== window.cfgNode || window.cfgIsPdm)
                 return
             if (status !== 0) {
                 window.showToast(qsTr("The board refused the command (code ") + status + ")", true)

@@ -12,6 +12,7 @@
 #include <QIcon>
 #include <QTranslator>                      // Italian texts (i18n/buswrench_it.ts)
 #include "nodeconfig.h"                     // list of the known nodes
+#include "pdmconfig.h"                      // parameters of a CAN_PDM board
 int main(int argc, char *argv[])
 {
     set_qt_environment();
@@ -45,6 +46,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("can", &can);
     UpdateManager updater(&can);
     engine.rootContext()->setContextProperty("updater", &updater);
+    PdmConfig pdm(&can);                    // configuration page of a CAN_PDM board
+    engine.rootContext()->setContextProperty("pdm", &pdm);
 
     // A new language chosen in the Settings page is used at once: every qsTr()
     // of the pages is evaluated again, and the texts of the C++ objects are
