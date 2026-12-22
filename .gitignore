@@ -1,5 +1,6 @@
 # Build folders created by Qt Creator / CMake
 SW/BusWrenchApp-*/
+SW/BusWrench-*/
 GUI/BusWrenchApp-*/
 build/
 
