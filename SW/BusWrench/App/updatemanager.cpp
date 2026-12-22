@@ -244,19 +244,46 @@ void UpdateManager::loadFile(const QUrl &url)
         m_projectName = QString::fromLatin1(pn, int(qstrnlen(pn, 32)));
     }
 
+    // An STM32 image for the CAN bootloader (CAN_PDM):
+    //   word 0 = initial stack pointer, inside the RAM (0x20000000 ... 0x20020000)
+    //   word 1 = Reset_Handler, inside the APP slot (0x08020000 ... 0x0803FFE0)
+    //   offset 0x200 = descriptor (AppDesc_t in boot_layout.h): magic 0xABCD5432,
+    //   version (3 bytes), node ID, project name (16 characters)
+    m_isStm32 = false;
+    m_fileNode = 0;
+    if (!m_isEsp && data.size() >= 0x200 + 48) {
+        const quint32 sp    = qFromLittleEndian<quint32>(data.constData());
+        const quint32 pc    = qFromLittleEndian<quint32>(data.constData() + 4) & ~1u;
+        const quint32 magic = qFromLittleEndian<quint32>(data.constData() + 0x200);
+        if (sp > 0x20000000u && sp <= 0x20020000u
+            && pc >= 0x08020008u && pc < 0x0803FFE0u
+            && magic == 0xABCD5432u) {
+            const char *d = data.constData() + 0x200;
+            m_isStm32 = true;
+            m_fileVersion = QStringLiteral("%1.%2.%3")
+                                .arg(quint8(d[4])).arg(quint8(d[5])).arg(quint8(d[6]));
+            m_fileNode = quint8(d[7]);
+            m_projectName = QString::fromLatin1(d + 8, int(qstrnlen(d + 8, 16)));
+        }
+    }
+
     m_progress = 0.0;
     m_eta = QStringLiteral("--:--");
     emit progressChanged();
     emit fileChanged();
 
     m_outcome = 0;                              // new file, no result yet
-    setStatus(m_isEsp ? QStringLiteral("File ready")
-                      : QStringLiteral("This is not an ESP32 image"));
+    setStatus((m_isEsp || m_isStm32) ? QStringLiteral("File ready")
+                                     : QStringLiteral("This is not a valid firmware file"));
     log(QStringLiteral("File loaded: %1, %2 bytes, CRC32 %3")
             .arg(m_fileName).arg(data.size()).arg(m_crc, 8, 16, QLatin1Char('0')));
     if (m_isEsp)                                // what the file says about itself
         log(QStringLiteral("ESP32 image: project \"%1\", version %2, chip %3")
                 .arg(m_projectName, m_fileVersion).arg(m_fileChip));
+    if (m_isStm32)
+        log(QStringLiteral("STM32 image: project \"%1\", version %2, node 0x%3")
+                .arg(m_projectName, m_fileVersion)
+                .arg(QString::number(m_fileNode, 16).toUpper().rightJustified(2, QLatin1Char('0'))));
 }
 
 // checks that the loaded file can be used on a board with this chip.
@@ -268,8 +295,22 @@ QString UpdateManager::problemFor(int boardChip) const
     if (m_data.isEmpty())
         return QString();                                   // no file: nothing to check
 
-    if (boardChip == 2)                                     // STM32 boards: not supported yet
-        return tr("An STM32 board cannot use an ESP32 firmware");
+    // Chip not known yet (the answer to the scan has not arrived): nothing to
+    // check now. start() checks again with the data of that moment.
+    if (boardChip == 0)
+        return QString();
+
+    // STM32 board (CAN_PDM with the CAN bootloader): only STM32 images
+    if (boardChip == 2) {
+        if (m_isEsp)
+            return tr("An STM32 board cannot use an ESP32 firmware");
+        if (!m_isStm32)
+            return tr("The file is not a firmware for STM32");
+        return QString();
+    }
+
+    if (m_isStm32)
+        return tr("An ESP32 board cannot use an STM32 firmware");
 
     if (!m_isEsp)
         return tr("The file is not an ESP32 firmware");
@@ -289,9 +330,9 @@ void UpdateManager::start(int nodeId)
         log(QStringLiteral("No firmware file loaded"));
         return;
     }
-    if (!m_isEsp) {
-        // For now only ESP32 images are accepted. The STM32 will come later.
-        log(QStringLiteral("This file is not an ESP32 image: update refused"));
+    if (!m_isEsp && !m_isStm32) {
+        // Only ESP32 images and STM32 images for the CAN bootloader are accepted.
+        log(QStringLiteral("This file is not a valid firmware image: update refused"));
         setStatus(QStringLiteral("Invalid file"));
         return;
     }
@@ -304,6 +345,17 @@ void UpdateManager::start(int nodeId)
     if (!problem.isEmpty()) {
         log(QStringLiteral("ERROR: ") + problem + QStringLiteral(": update refused"));
         setStatus(problem);
+        return;
+    }
+
+    // An STM32 firmware is built for one board (PDM_1 0x30, PDM_2 0x31): its node
+    // ID is in the descriptor. The bootloader would refuse it at the end of the
+    // transfer, so stop here. Node 0x7F = bootloader without firmware: any file.
+    if (m_isStm32 && m_fileNode != 0 && m_fileNode != nodeId && nodeId != 0x7F) {
+        log(QStringLiteral("ERROR: the file is for node 0x%1, the board is node 0x%2: update refused")
+                .arg(QString::number(m_fileNode, 16).toUpper().rightJustified(2, QLatin1Char('0')))
+                .arg(QString::number(nodeId, 16).toUpper().rightJustified(2, QLatin1Char('0'))));
+        setStatus(QStringLiteral("This firmware is for another board"));
         return;
     }
 

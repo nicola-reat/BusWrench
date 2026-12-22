@@ -71,6 +71,13 @@ Rectangle {
     property alias mapData: mapData
     property alias mapAppLabel: mapAppLabel
     property alias mapDataLabel: mapDataLabel
+    property alias mapSysLabel: mapSysLabel
+    property alias mapOta0Name: mapOta0Name
+    property alias mapOta1Name: mapOta1Name
+    property alias mapDataName: mapDataName
+    property alias p0Name: p0Name
+    property alias p1Name: p1Name
+    property alias rollbackDesc: rollbackDesc
 
     // ---- actions ----
     property alias actUpdate: actUpdate
@@ -554,6 +561,7 @@ Rectangle {
             radius: 4
             color: "#1e7bff"
             Text {
+                id: mapOta0Name
                 x: 10
                 width: 100
                 height: 28
@@ -573,6 +581,7 @@ Rectangle {
             radius: 4
             color: "#16305a"
             Text {
+                id: mapOta1Name
                 x: 10
                 width: 100
                 height: 28
@@ -591,9 +600,21 @@ Rectangle {
             height: 28
             radius: 4
             color: "#0e2a52"
+            Text {
+                id: mapDataName
+                x: 10
+                width: 100
+                height: 28
+                text: ""
+                color: "#c9d6ea"
+                font.pixelSize: 12
+                font.bold: true
+                verticalAlignment: Text.AlignVCenter
+            }
         }
 
         Text {
+            id: mapSysLabel
             x: 16
             y: 86
             text: qsTr("System · bootloader, nvs")
@@ -632,6 +653,7 @@ Rectangle {
             border.width: 1
 
             Text {
+                id: p0Name
                 x: 14
                 y: 12
                 text: "ota_0"
@@ -712,6 +734,7 @@ Rectangle {
             border.width: 1
 
             Text {
+                id: p1Name
                 x: 14
                 y: 12
                 text: "ota_1"
@@ -1167,6 +1190,7 @@ Rectangle {
                 font.bold: true
             }
             Text {
+                id: rollbackDesc
                 x: 14
                 y: 34
                 width: 162

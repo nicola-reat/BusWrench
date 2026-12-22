@@ -123,6 +123,8 @@ private:
     QByteArray m_data;             // content of the .bin file
     quint32 m_crc = 0;
     bool m_isEsp = false;          // the file looks like an ESP32 image
+    bool m_isStm32 = false;        // the file looks like a firmware for an STM32 bootloader (CAN_PDM)
+    int m_fileNode = 0;            // node ID in the STM32 descriptor (0 = any board)
     quint16 m_fileChip = 0xFFFF;   // chip number in the image header (ESP32-S3 = 9)
     QString m_projectName;         // project name in the application descriptor
 

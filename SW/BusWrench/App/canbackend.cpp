@@ -364,6 +364,12 @@ void CanBackend::handleFrame(const QCanBusFrame &f)
     m_devices->touch(node);
     emit frameReceived(id, p);   // lets UpdateManager read the answers of the nodes
     switch (quint8(p[0])) {
+    case 0x80:                                    // HEARTBEAT: [0x80, state, major, minor, patch]
+        // The version can change without a scan (update, rollback, reboot
+        // into the bootloader): the heartbeat keeps the card up to date.
+        if (p.size() >= 5)
+            m_devices->setVersion(node, quint8(p[2]), quint8(p[3]), quint8(p[4]));
+        break;
     case 0x81:                                    // INFO_A
         if (p.size() >= 6) {
             m_devices->setInfoA(node, quint8(p[1]), p[2],
@@ -399,7 +405,7 @@ void CanBackend::handleFrame(const QCanBusFrame &f)
         if (p.size() >= 4)
             handleParamAck(node, quint8(p[1]), quint8(p[2]), quint8(p[3]));
         break;
-    default:                                      // heartbeat etc.: ignored for now
+    default:                                      // other messages: ignored here
         break;
     }
 }

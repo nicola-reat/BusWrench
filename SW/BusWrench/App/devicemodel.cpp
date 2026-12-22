@@ -54,7 +54,9 @@ QVariant DeviceModel::data(const QModelIndex &index, int role) const
                + QString::number(it.nodeId, 16).toUpper().rightJustified(2, '0');
 
     case FirmwareRole:
-        // Example: 0.9.1
+        // Example: 0.9.1. 255.255.255 = no firmware (STM32 bootloader with an empty APP slot)
+        if (it.maj == 0xFF && it.min == 0xFF && it.patch == 0xFF)
+            return QStringLiteral("-");
         return QStringLiteral("%1.%2.%3").arg(it.maj).arg(it.min).arg(it.patch);
 
     case HardwareRole:
@@ -157,6 +159,28 @@ void DeviceModel::setInfoB(quint8 nodeId, const QByteArray &uid)
     it.online = true;
 
     emit dataChanged(index(i), index(i));
+}
+
+// Updates the firmware version from a heartbeat. After an update, a rollback
+// or a reboot into the bootloader the version changes without a new scan:
+// the heartbeat (every second) keeps the card and the Details page right.
+// It never adds new nodes: devices appear in the list only after a scan.
+void DeviceModel::setVersion(quint8 nodeId, quint8 maj, quint8 min, quint8 patch)
+{
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items.at(i).nodeId != nodeId)
+            continue;
+
+        Item &it = m_items[i];
+        if (it.maj == maj && it.min == min && it.patch == patch)
+            return;                                 // same version: nothing to redraw
+
+        it.maj = maj;
+        it.min = min;
+        it.patch = patch;
+        emit dataChanged(index(i), index(i), { FirmwareRole });
+        return;
+    }
 }
 
 // Marks a node as alive after any frame received from it (heartbeat, answers).

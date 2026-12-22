@@ -348,6 +348,46 @@
         <translation>La scheda si riavvierà con la versione %1 dell&apos;altra partizione. Continuare?</translation>
     </message>
     <message>
+        <source>Enter bootloader</source>
+        <translation>Entra in bootloader</translation>
+    </message>
+    <message>
+        <source>512 KB · bootloader + 3 slots</source>
+        <translation>512 KB · bootloader + 3 slot</translation>
+    </message>
+    <message>
+        <source>Bootloader · 64 KB</source>
+        <translation>Bootloader · 64 KB</translation>
+    </message>
+    <message>
+        <source>System · bootloader, nvs</source>
+        <translation>Sistema · bootloader, nvs</translation>
+    </message>
+    <message>
+        <source>Slots · 128 KB each</source>
+        <translation>Slot · 128 KB ciascuno</translation>
+    </message>
+    <message>
+        <source>The next update is received in DOWNLOAD, then copied into APP</source>
+        <translation>Il prossimo aggiornamento viene ricevuto in DOWNLOAD, poi copiato in APP</translation>
+    </message>
+    <message>
+        <source>Copies the previous firmware back from BACKUP (a few seconds).</source>
+        <translation>Ricopia il firmware precedente da BACKUP (qualche secondo).</translation>
+    </message>
+    <message>
+        <source>Restarts on the other partition without writing the flash.</source>
+        <translation>Riavvia sull&apos;altra partizione senza riscrivere la flash.</translation>
+    </message>
+    <message>
+        <source>The board switches off all its outputs and waits for an update. Without an update it goes back to its firmware after 30 seconds. Continue?</source>
+        <translation>La scheda spegne tutte le uscite e aspetta un aggiornamento. Senza aggiornamento torna al suo firmware dopo 30 secondi. Continuare?</translation>
+    </message>
+    <message>
+        <source>The board is in the bootloader: it waits 30 s for an update</source>
+        <translation>La scheda è nel bootloader: aspetta 30 s un aggiornamento</translation>
+    </message>
+    <message>
         <source>The board refused the command (code </source>
         <translation>La scheda ha rifiutato il comando (codice </translation>
     </message>
@@ -1465,6 +1505,22 @@
     <message>
         <source>An STM32 board cannot use an ESP32 firmware</source>
         <translation>Una scheda STM32 non può usare un firmware ESP32</translation>
+    </message>
+    <message>
+        <source>The file is not a firmware for STM32</source>
+        <translation>Il file non è un firmware per STM32</translation>
+    </message>
+    <message>
+        <source>An ESP32 board cannot use an STM32 firmware</source>
+        <translation>Una scheda ESP32 non può usare un firmware STM32</translation>
+    </message>
+    <message>
+        <source>This is not a valid firmware file</source>
+        <translation>Questo non è un file firmware valido</translation>
+    </message>
+    <message>
+        <source>This firmware is for another board</source>
+        <translation>Questo firmware è per un'altra scheda</translation>
     </message>
     <message>
         <source>The file is not an ESP32 firmware</source>

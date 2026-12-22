@@ -56,9 +56,11 @@ Window {
     property string updatedVersion: ""
 
     // Chip type of the selected board (1 = ESP32-S3, 2 = STM32, 0 = unknown),
-    // from the scan.
+    // from the scan. Read from the card itself: the card follows the model, so
+    // this value is updated as soon as the INFO_A answer of the board arrives.
     readonly property int selChipId: selectedCard
-                                     ? (can.devices.infoFor(parseInt(selectedCard.nodeId)).chipId || 0)
+                                     ? (selectedCard.chip === "STM32" ? 2
+                                        : selectedCard.chip === "ESP32-S3" ? 1 : 0)
                                      : 0
 
     // Problem between the loaded file and the selected board ("" = no problem).
@@ -106,6 +108,7 @@ Window {
     readonly property bool hasDetail: detail.nodeId !== undefined
     readonly property bool detailOnline: hasDetail && detail.online === true
     readonly property bool detailIsEsp: hasDetail && detail.chipId === 1
+    readonly property bool detailIsStm32: hasDetail && detail.chipId === 2
 
     // True when the board has answered the DETAILS command at least once.
     readonly property bool hasBoardData: hasDetail && detail.detailsOk === true
@@ -168,10 +171,17 @@ Window {
         var sizeKb = detail["p" + s + "Size"] * 64         // size is in units of 64 KB
         return sizeKb > 0 ? Math.min(1, detail["p" + s + "Used"] / sizeKb) : 0
     }
-    // "Address 0x110000 · 1.5 MB"
+    // ESP32: "Address 0x110000 · 1.5 MB" (offset in the flash)
+    // STM32: "Address 0x08020000 · 128 KB" (real address: the flash starts at 0x08000000)
     function slotAddrText(s) {
         if (!hasBoardData || !detail["p" + s + "Present"]) return qsTr("Address -")
-        var addr = (detail["p" + s + "Addr"] * 65536).toString(16).toUpperCase()
+        var offset = detail["p" + s + "Addr"] * 65536
+        if (detailIsStm32) {
+            var real = (0x08000000 + offset).toString(16).toUpperCase()
+            while (real.length < 8) real = "0" + real        // 32-bit address: always 8 digits
+            return qsTr("Address 0x") + real + " · " + (detail["p" + s + "Size"] * 64) + " KB"
+        }
+        var addr = offset.toString(16).toUpperCase()
         while (addr.length < 6) addr = "0" + addr
         var mb = (detail["p" + s + "Size"] * 64 / 1024).toFixed(1).replace(".", window.decSep)
         return qsTr("Address 0x") + addr + " · " + mb + " MB"
@@ -193,13 +203,17 @@ Window {
     // Number from the board data (0 if it is missing).
     function num(name) { return detail[name] || 0 }
 
-    // The map is drawn only if the board has sent the size of the flash
-    // and both partitions (an old firmware does not send the size).
-    readonly property bool mapOk: hasBoardData && num("flashMb") > 0
+    // Size of the flash in units of 64 KB.
+    // ESP32: sent by the board in MB. STM32F446: always 512 KB = 8 units.
+    readonly property int flashUnits: detailIsStm32 ? 8 : num("flashMb") * 16
+
+    // The map is drawn only if the size of the flash is known and the board
+    // has sent both partitions (an old ESP32 firmware does not send the size).
+    readonly property bool mapOk: hasBoardData && flashUnits > 0
                                   && detail.p0Present === true && detail.p1Present === true
 
     // The map is 596 px wide: pixels for one unit of 64 KB.
-    readonly property real mapScale: mapOk ? 596 / (num("flashMb") * 16) : 0
+    readonly property real mapScale: mapOk ? 596 / flashUnits : 0
 
     // x position (in the panel) of a point given in units of 64 KB.
     function mapX(units) { return 16 + units * mapScale }
@@ -210,7 +224,7 @@ Window {
     // The "data" area starts after the last app partition and goes to the end of the flash.
     readonly property int dataStartU: Math.max(num("p0Addr") + num("p0Size"),
                                                num("p1Addr") + num("p1Size"))
-    readonly property int dataUnits: num("flashMb") * 16 - dataStartU
+    readonly property int dataUnits: flashUnits - dataStartU
 
     // Units of 64 KB -> "3.5" (megabytes).
     function mbText(units) { return (units * 64 / 1024).toFixed(1).replace(".", window.decSep) }
@@ -221,10 +235,15 @@ Window {
     readonly property int cmdReboot: 0x21
     readonly property int cmdIdentify: 0x22
     readonly property int cmdRollback: 0x23
+    readonly property int cmdEnterBoot: 0x15
 
-    // The action buttons work only if the board is online, no update is running
-    // and it is an ESP32 (the STM32 firmware does not know these commands yet).
-    readonly property bool actionsEnabled: detailOnline && detailIsEsp && !updater.busy
+    // The action buttons work only if the board is online and no update is running
+    // (ESP32 and STM32: both firmwares and the STM32 bootloader know these commands).
+    readonly property bool actionsEnabled: detailOnline && !updater.busy
+
+    // "Enter bootloader": only for STM32 boards (the ESP32 is updated over OTA
+    // without a separate bootloader).
+    readonly property bool bootloaderEnabled: actionsEnabled && detail.chipId === 2
 
     // Slot that is NOT running: the one a rollback would start.
     function otherSlot() { return slotRunning(0) ? 1 : 0 }
@@ -674,15 +693,22 @@ Window {
         pageDetails.svTemp.text: window.hasBoardData && window.detail.tempC !== -128
                                  ? window.detail.tempC + " °C" : "-"
 
-        // Flash partitions exist only on the ESP32 (the STM32 has a bootloader instead).
-        pageDetails.panelPartitions.visible: window.detailIsEsp
-        pageDetails.actRollback.visible: window.detailIsEsp
+        // Flash partitions: ESP32 = ota_0 / ota_1, STM32 = bootloader, APP, DOWNLOAD, BACKUP.
+        pageDetails.panelPartitions.visible: window.hasDetail
+        pageDetails.actRollback.visible: window.hasDetail     // ESP32: other OTA slot, STM32: BACKUP slot
 
         // ---- Map of the flash: blocks and labels from the data of the board ----
-        pageDetails.flashInfo.text: window.mapOk ? window.num("flashMb") + qsTr(" MB · OTA layout")
-                                                 : qsTr("OTA layout")
+        pageDetails.flashInfo.text: window.detailIsStm32
+                                    ? qsTr("512 KB · bootloader + 3 slots")
+                                    : (window.mapOk ? window.num("flashMb") + qsTr(" MB · OTA layout")
+                                                    : qsTr("OTA layout"))
         pageDetails.mapSys.visible: window.mapOk
-        pageDetails.mapSys.width: Math.max(8, window.mapX(window.num("p0Addr")) - 16 - 2)
+        // STM32: only the bootloader (sectors 0-3, 64 KB); sector 4 (64 KB, free) stays empty
+        pageDetails.mapSys.width: window.detailIsStm32
+                                  ? window.mapW(0, 1)
+                                  : Math.max(8, window.mapX(window.num("p0Addr")) - 16 - 2)
+        pageDetails.mapSysLabel.text: window.detailIsStm32 ? qsTr("Bootloader · 64 KB")
+                                                           : qsTr("System · bootloader, nvs")
 
         pageDetails.mapOta0.visible: window.mapOk
         pageDetails.mapOta0.x: window.mapX(window.num("p0Addr"))
@@ -694,18 +720,27 @@ Window {
         pageDetails.mapOta1.width: window.mapW(window.num("p1Addr"), window.num("p1Size"))
         pageDetails.mapOta1.color: window.slotRunning(1) ? "#1E7BFF" : "#16305A"
 
-        pageDetails.mapData.visible: window.mapOk && window.dataUnits > 0
-        pageDetails.mapData.x: window.mapX(window.dataStartU)
-        pageDetails.mapData.width: window.mapW(window.dataStartU, window.dataUnits)
+        pageDetails.mapOta0Name.text: window.detailIsStm32 ? "APP" : "ota_0"
+        pageDetails.mapOta1Name.text: window.detailIsStm32 ? "BACKUP" : "ota_1"
 
-        pageDetails.mapAppLabel.text: window.mapOk
-                                      ? qsTr("App · ") + window.mbText(window.num("p0Size")) + qsTr(" MB each")
-                                      : ""
-        pageDetails.mapDataLabel.text: window.mapOk && window.dataUnits > 0
+        // ESP32: data area after the app partitions.
+        // STM32: the DOWNLOAD slot (sector 6, 0x08040000) between APP and BACKUP.
+        pageDetails.mapData.visible: window.mapOk && (window.detailIsStm32 || window.dataUnits > 0)
+        pageDetails.mapData.x: window.detailIsStm32 ? window.mapX(4) : window.mapX(window.dataStartU)
+        pageDetails.mapData.width: window.detailIsStm32 ? window.mapW(4, 2)
+                                                        : window.mapW(window.dataStartU, window.dataUnits)
+        pageDetails.mapDataName.text: window.detailIsStm32 ? "DOWNLOAD" : ""
+
+        pageDetails.mapAppLabel.text: !window.mapOk ? ""
+                                      : window.detailIsStm32
+                                        ? qsTr("Slots · 128 KB each")
+                                        : qsTr("App · ") + window.mbText(window.num("p0Size")) + qsTr(" MB each")
+        pageDetails.mapDataLabel.text: window.mapOk && !window.detailIsStm32 && window.dataUnits > 0
                                        ? qsTr("Data · ") + window.mbText(window.dataUnits) + qsTr(" MB")
                                        : ""
 
-        // ---- Flash slot 0 (ota_0): the running one has a blue border and a green tag ----
+        // ---- Flash slot 0 (ota_0 / APP): the running one has a blue border and a green tag ----
+        pageDetails.p0Name.text: window.detailIsStm32 ? "APP" : "ota_0"
         pageDetails.slot0Box.color: window.slotRunning(0) ? "#10264A" : "#0E1D36"
         pageDetails.slot0Box.border.color: window.slotRunning(0) ? "#1E7BFF" : "#1B3050"
         pageDetails.p0Tag.color: window.slotRunning(0) ? "#11392F" : "#16305A"
@@ -717,7 +752,8 @@ Window {
         pageDetails.p0Bar.color: window.slotRunning(0) ? "#1E7BFF" : "#2A4570"
         pageDetails.p0Used.text: window.slotUsedText(0)
 
-        // ---- Flash slot 1 (ota_1) ----
+        // ---- Flash slot 1 (ota_1 / BACKUP) ----
+        pageDetails.p1Name.text: window.detailIsStm32 ? "BACKUP" : "ota_1"
         pageDetails.slot1Box.color: window.slotRunning(1) ? "#10264A" : "#0E1D36"
         pageDetails.slot1Box.border.color: window.slotRunning(1) ? "#1E7BFF" : "#1B3050"
         pageDetails.p1Tag.color: window.slotRunning(1) ? "#11392F" : "#16305A"
@@ -730,16 +766,23 @@ Window {
         pageDetails.p1Used.text: window.slotUsedText(1)
 
         // Note under the slots: where the next update will be written.
-        pageDetails.partNote.text: window.hasBoardData
-                                   ? qsTr("The next update will go to ")
-                                     + (window.slotRunning(0) ? "ota_1" : "ota_0")
-                                   : qsTr("Waiting for data from the board...")
+        pageDetails.partNote.text: !window.hasBoardData
+                                   ? qsTr("Waiting for data from the board...")
+                                   : window.detailIsStm32
+                                     ? qsTr("The next update is received in DOWNLOAD, then copied into APP")
+                                     : qsTr("The next update will go to ")
+                                       + (window.slotRunning(0) ? "ota_1" : "ota_0")
+
+        // Description of "Previous version": the STM32 copies, the ESP32 only switches partition.
+        pageDetails.rollbackDesc.text: window.detailIsStm32
+                                       ? qsTr("Copies the previous firmware back from BACKUP (a few seconds).")
+                                       : qsTr("Restarts on the other partition without writing the flash.")
 
         // Buttons are dimmed when they cannot be used now.
         pageDetails.actReboot.opacity: window.actionsEnabled ? 1.0 : 0.4
         pageDetails.actIdentify.opacity: window.actionsEnabled ? 1.0 : 0.4
         pageDetails.actRollback.opacity: window.rollbackPossible ? 1.0 : 0.4
-        pageDetails.actBootloader.opacity: 0.4          // STM32 only, not available yet
+        pageDetails.actBootloader.opacity: window.bootloaderEnabled ? 1.0 : 0.4   // STM32 only
 
         // ---- Hover on the action cards ----
         // The mouse areas must report the hover; the cursor becomes a hand
@@ -760,8 +803,9 @@ Window {
         pageDetails.maActRollback.cursorShape: window.rollbackPossible ? Qt.PointingHandCursor : Qt.ArrowCursor
         pageDetails.actRollback.color: window.hoverBg(pageDetails.maActRollback.containsMouse, window.rollbackPossible)
 
-        // "Enter bootloader" is not available yet: no hover, normal cursor.
-        pageDetails.maActBootloader.cursorShape: Qt.ArrowCursor
+        pageDetails.maActBootloader.hoverEnabled: true
+        pageDetails.maActBootloader.cursorShape: window.bootloaderEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        pageDetails.actBootloader.color: window.hoverBg(pageDetails.maActBootloader.containsMouse, window.bootloaderEnabled)
 
         pageDetails.maActCopyUid.hoverEnabled: true
         pageDetails.maActCopyUid.cursorShape: Qt.PointingHandCursor
@@ -1482,6 +1526,26 @@ Window {
               .arg(window.hasBoardData ? window.detail["p" + window.otherSlot() + "Version"] : "-")
         buttons: MessageDialog.Yes | MessageDialog.No
         onAccepted: can.sendAction(window.detailNodeId, window.cmdRollback)
+    }
+
+    // "Enter bootloader" (STM32): asks for a confirmation first, because the
+    // board switches off all its outputs.
+    Connections {
+        target: mainScreen.pageDetails.maActBootloader
+        function onClicked() {
+            if (window.bootloaderEnabled)
+                bootloaderDialog.open()
+        }
+    }
+    MessageDialog {
+        id: bootloaderDialog
+        title: qsTr("Enter bootloader")
+        text: qsTr("The board switches off all its outputs and waits for an update. Without an update it goes back to its firmware after 30 seconds. Continue?")
+        buttons: MessageDialog.Yes | MessageDialog.No
+        onAccepted: {
+            can.sendAction(window.detailNodeId, window.cmdEnterBoot)
+            window.showToast(qsTr("The board is in the bootloader: it waits 30 s for an update"))
+        }
     }
 
     // Answers of the board: new parameters -> fill the fields; result of a command -> message.

@@ -74,6 +74,9 @@ public:
     // Stores the 6-byte UID of a node (INFO_B message).
     void setInfoB(quint8 nodeId, const QByteArray &uid);
 
+    // Updates the firmware version from a heartbeat (only nodes already in the list).
+    void setVersion(quint8 nodeId, quint8 maj, quint8 min, quint8 patch);
+
     // Marks a node as "seen now". Called for every frame received from it.
     void touch(quint8 nodeId);
 
