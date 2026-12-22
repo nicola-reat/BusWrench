@@ -4,6 +4,58 @@
 <context>
     <name>App</name>
     <message>
+        <source> · FRAM 2 KB</source>
+        <translation> · FRAM 2 KB</translation>
+    </message>
+    <message>
+        <source>Copy A</source>
+        <translation>Copia A</translation>
+    </message>
+    <message>
+        <source>Copy B</source>
+        <translation>Copia B</translation>
+    </message>
+    <message>
+        <source> · empty</source>
+        <translation> · vuota</translation>
+    </message>
+    <message>
+        <source> · damaged</source>
+        <translation> · danneggiata</translation>
+    </message>
+    <message>
+        <source> saves </source>
+        <translation> salv. </translation>
+    </message>
+    <message>
+        <source> · in use</source>
+        <translation> · in uso</translation>
+    </message>
+    <message>
+        <source>Erase the FRAM?</source>
+        <translation>Cancellare la FRAM?</translation>
+    </message>
+    <message>
+        <source>All the settings of the board are deleted. After the restart it uses the factory values: node 0x30, CAN 250 kbit/s, telemetry from 0x300, outputs and thresholds of the default configuration. Erase and restart?</source>
+        <translation>Tutte le impostazioni della scheda vengono cancellate. Dopo il riavvio usa i valori di fabbrica: nodo 0x30, CAN 250 kbit/s, telemetria da 0x300, uscite e soglie della configurazione predefinita. Cancellare e riavviare?</translation>
+    </message>
+    <message>
+        <source>The board did not answer: FRAM not erased</source>
+        <translation>La scheda non ha risposto: FRAM non cancellata</translation>
+    </message>
+    <message>
+        <source>FRAM not erased (error </source>
+        <translation>FRAM non cancellata (errore </translation>
+    </message>
+    <message>
+        <source>FRAM erased: the board restarts with the factory values</source>
+        <translation>FRAM cancellata: la scheda riparte con i valori di fabbrica</translation>
+    </message>
+    <message>
+        <source>FRAM erased: the board restarts as node 0x30, select it again after the scan</source>
+        <translation>FRAM cancellata: la scheda riparte come nodo 0x30, selezionala di nuovo dopo la scansione</translation>
+    </message>
+    <message>
         <source>%1 s ago</source>
         <translation>%1 s fa</translation>
     </message>
@@ -1060,6 +1112,26 @@
 <context>
     <name>PageDetails.ui</name>
     <message>
+        <source>FRAM</source>
+        <translation>FRAM</translation>
+    </message>
+    <message>
+        <source>parameters · 2 KB</source>
+        <translation>parametri · 2 KB</translation>
+    </message>
+    <message>
+        <source>Copy A</source>
+        <translation>Copia A</translation>
+    </message>
+    <message>
+        <source>Copy B</source>
+        <translation>Copia B</translation>
+    </message>
+    <message>
+        <source>Erase FRAM</source>
+        <translation>Cancella FRAM</translation>
+    </message>
+    <message>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
@@ -1533,6 +1605,14 @@
 </context>
 <context>
     <name>PagePdmConfig</name>
+    <message>
+        <source>CAN speed (kbit/s)</source>
+        <translation>Velocità CAN (kbit/s)</translation>
+    </message>
+    <message>
+        <source>CAN speed: used after a restart. Set the same speed on the keypad, on every other board of the bus and on the USB-CAN adapter, or the PDM is no longer reachable. Without a valid firmware the bootloader listens at 250 kbit/s.</source>
+        <translation>Velocità CAN: usata dopo un riavvio. Imposta la stessa velocità sul keypad, su tutte le altre schede del bus e sull'adattatore USB-CAN, altrimenti la PDM non si raggiunge più. Senza un firmware valido il bootloader ascolta a 250 kbit/s.</translation>
+    </message>
     <message>
         <source>Starting</source>
         <translation>Avvio</translation>
@@ -2052,6 +2132,26 @@
 <context>
     <name>PdmConfig</name>
     <message>
+        <source>This firmware cannot switch the outputs from BusWrench</source>
+        <translation>Questo firmware non permette di comandare le uscite da BusWrench</translation>
+    </message>
+    <message>
+        <source>Command refused: the output is not used</source>
+        <translation>Comando rifiutato: l'uscita non è usata</translation>
+    </message>
+    <message>
+        <source>The board does not answer: new try in 5 s</source>
+        <translation>La scheda non risponde: nuovo tentativo tra 5 s</translation>
+    </message>
+    <message>
+        <source>The board restarted: values read again</source>
+        <translation>La scheda si è riavviata: valori letti di nuovo</translation>
+    </message>
+    <message>
+        <source>Values read</source>
+        <translation>Valori letti</translation>
+    </message>
+    <message>
         <source>No changes to send</source>
         <translation>Nessuna modifica da inviare</translation>
     </message>
@@ -2068,8 +2168,8 @@
         <translation>USB-CAN non collegato</translation>
     </message>
     <message>
-        <source>%1 values did not arrive from the board: read again</source>
-        <translation>%1 valori non sono arrivati dalla scheda: leggi di nuovo</translation>
+        <source>%1 values did not arrive from the board: new try in 5 s</source>
+        <translation>%1 valori non sono arrivati dalla scheda: nuovo tentativo tra 5 s</translation>
     </message>
     <message>
         <source>%1 values refused by the board: they do not fit with the other values (red)</source>

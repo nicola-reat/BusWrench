@@ -82,6 +82,9 @@ public:
 
     // Cancels the update in progress (the board keeps its old firmware).
     Q_INVOKABLE void abort();
+    // Page opened: the bar and the result of the last update go back to zero
+    // (not during an update). The file stays loaded, the log stays.
+    Q_INVOKABLE void resetProgress();
 
 signals:
     void busyChanged();

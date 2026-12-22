@@ -27,6 +27,15 @@ Window {
     visible: true
     title: "BusWrench"
 
+    // Fixed size: the pages are drawn for 1280 x 700, a bigger window would
+    // only add empty space. No maximize button, no resize from the borders.
+    minimumWidth: width
+    maximumWidth: width
+    minimumHeight: height
+    maximumHeight: height
+    flags: Qt.Window | Qt.WindowTitleHint | Qt.WindowSystemMenuHint
+           | Qt.WindowMinimizeButtonHint | Qt.WindowCloseButtonHint
+
     // Background color of an action card: slightly lighter when the mouse is over it
     // and the card can be used now. A disabled card never lights up.
     function hoverBg(hovered, enabled) {
@@ -236,6 +245,23 @@ Window {
     readonly property int cmdIdentify: 0x22
     readonly property int cmdRollback: 0x23
     readonly property int cmdEnterBoot: 0x15
+
+    /* ---------- FRAM of the CAN_PDM (Details page) ---------- */
+    readonly property bool hasFram: hasBoardData && detailIsStm32 && detail.framKnown === true
+    readonly property int parFramErase: 0xF8           // PDM_PAR_FRAM_ERASE
+    readonly property int framEraseKey: 0x45524153     // "ERAS": the board refuses any other value
+    property bool framErasing: false                   // erase sent, waiting for the answer
+    property int framEraseNode: -1
+
+    // 0 empty (grey), 1 valid (green), 2 damaged (red)
+    function framDotColor(state) {
+        return state === 1 ? "#22c55e" : state === 2 ? "#ef4444" : "#5b6b82"
+    }
+    function framCopyText(name, state, seq, inUse) {
+        if (state === 0) return name + qsTr(" · empty")
+        if (state === 2) return name + qsTr(" · damaged")
+        return name + qsTr(" saves ") + seq + (inUse ? qsTr(" · in use") : "")
+    }
 
     // The action buttons work only if the board is online and no update is running
     // (ESP32 and STM32: both firmwares and the STM32 bootloader know these commands).
@@ -702,10 +728,6 @@ Window {
         pageDetails.actRollback.visible: window.hasDetail     // ESP32: other OTA slot, STM32: BACKUP slot
 
         // ---- Map of the flash: blocks and labels from the data of the board ----
-        pageDetails.flashInfo.text: window.detailIsStm32
-                                    ? qsTr("512 KB · bootloader + 3 slots")
-                                    : (window.mapOk ? window.num("flashMb") + qsTr(" MB · OTA layout")
-                                                    : qsTr("OTA layout"))
         pageDetails.mapSys.visible: window.mapOk
         // STM32: only the bootloader (sectors 0-3, 64 KB); sector 4 (64 KB, free) stays empty
         pageDetails.mapSys.width: window.detailIsStm32
@@ -768,6 +790,24 @@ Window {
         pageDetails.p1Bar.width: 264 * window.slotUsedPct(1)
         pageDetails.p1Bar.color: window.slotRunning(1) ? "#1E7BFF" : "#2A4570"
         pageDetails.p1Used.text: window.slotUsedText(1)
+
+        // FRAM of a CAN_PDM: shown instead of the note under the slots.
+        pageDetails.framRow.visible: window.hasFram
+        pageDetails.partNote.visible: !window.hasFram
+        pageDetails.flashInfo.text: window.detailIsStm32
+                                    ? qsTr("512 KB · bootloader + 3 slots")
+                                      + (window.hasFram ? qsTr(" · FRAM 2 KB") : "")
+                                    : (window.mapOk ? window.num("flashMb") + qsTr(" MB · OTA layout")
+                                                    : qsTr("OTA layout"))
+        pageDetails.framDotA.color: window.framDotColor(window.num("framStateA"))
+        pageDetails.framDotB.color: window.framDotColor(window.num("framStateB"))
+        pageDetails.framTextA.text: window.framCopyText(qsTr("Copy A"), window.num("framStateA"),
+                                                        window.num("framSeqA"), window.num("framInUse") === 0)
+        pageDetails.framTextB.text: window.framCopyText(qsTr("Copy B"), window.num("framStateB"),
+                                                        window.num("framSeqB"), window.num("framInUse") === 1)
+        pageDetails.framCopyA.border.color: window.num("framInUse") === 0 ? "#1E7BFF" : "#1e3354"
+        pageDetails.framCopyB.border.color: window.num("framInUse") === 1 ? "#1E7BFF" : "#1e3354"
+        pageDetails.btnFramErase.opacity: window.actionsEnabled && !window.framErasing ? 1.0 : 0.4
 
         // Note under the slots: where the next update will be written.
         pageDetails.partNote.text: !window.hasBoardData
@@ -1325,6 +1365,11 @@ Window {
             else
                 window.showToast(qsTr("Update failed"), true)
 
+            // The bar goes back to zero by itself: 5 s after a good update,
+            // 15 s after an error (time to read what happened)
+            updateResetTimer.interval = ok ? 5000 : 15000
+            updateResetTimer.restart()
+
             if (ok && settings.autoRescan) {
                 window.preferredNode = window.selectedCard ? window.selectedCard.nodeId : ""
                 // Remember which board and which version, to check them later.
@@ -1521,6 +1566,63 @@ Window {
         }
     }
 
+    // "Erase FRAM": asks first, the board loses all its settings.
+    Connections {
+        target: mainScreen.pageDetails.maFramErase
+        function onClicked() {
+            if (window.actionsEnabled && window.hasFram && !window.framErasing)
+                framEraseDialog.open()
+        }
+    }
+    MessageDialog {
+        id: framEraseDialog
+        title: qsTr("Erase the FRAM?")
+        text: qsTr("All the settings of the board are deleted. After the restart it uses the factory values: node 0x30, CAN 250 kbit/s, telemetry from 0x300, outputs and thresholds of the default configuration. Erase and restart?")
+        buttons: MessageDialog.Yes | MessageDialog.No
+        onAccepted: {
+            pdm.close()                       // the answer must reach this page, not the PDM page
+            window.framEraseNode = window.detailNodeId
+            window.framErasing = true
+            framEraseTimeout.restart()
+            can.writeParam(window.detailNodeId, window.parFramErase, 0, window.framEraseKey)
+        }
+    }
+    // No answer from the board within 2 s: nothing was erased.
+    Timer {
+        id: framEraseTimeout
+        interval: 2000
+        onTriggered: {
+            if (!window.framErasing)
+                return
+            window.framErasing = false
+            window.showToast(qsTr("The board did not answer: FRAM not erased"), true)
+        }
+    }
+    // After the restart the node can be another one (0x30): scan the bus again.
+    Timer {
+        id: framRescanTimer
+        interval: 3000
+        onTriggered: can.scan()
+    }
+    Connections {
+        target: can
+        function onParamAck(nodeId, cmd, param, status) {
+            if (!window.framErasing || nodeId !== window.framEraseNode || param !== window.parFramErase)
+                return
+            window.framErasing = false
+            framEraseTimeout.stop()
+            if (status !== 0) {
+                window.showToast(qsTr("FRAM not erased (error ") + status + ")", true)
+                return
+            }
+            can.sendAction(nodeId, window.cmdReboot)
+            window.showToast(nodeId === 0x30
+                             ? qsTr("FRAM erased: the board restarts with the factory values")
+                             : qsTr("FRAM erased: the board restarts as node 0x30, select it again after the scan"))
+            framRescanTimer.restart()
+        }
+    }
+
     // "Restart board": sends the REBOOT command.
     Connections {
         target: mainScreen.pageDetails.maActReboot
@@ -1685,6 +1787,31 @@ Window {
             if (window.cfgFresh && !window.cfgFault && window.cfgSensor.hasValue)
                 window.cfgLastX10 = window.cfgSensor.valueX10
             curveCanvas.requestPaint()          // draw the curve graph again
+        }
+    }
+
+    // After an update the result stays on the page for a few seconds, then
+    // the bar starts again from zero (resetProgress does nothing during an update).
+    Timer {
+        id: updateResetTimer
+        repeat: false
+        onTriggered: updater.resetProgress()
+    }
+
+    // Another board selected: the result of the update of the previous one
+    // is not shown any more.
+    onSelectedCardChanged: {
+        if (!updater.busy)
+            updater.resetProgress()
+    }
+
+    // Update page opened: the bar of the last update (100 %, completed, error)
+    // starts again from zero. Nothing changes while an update is running.
+    Connections {
+        target: mainScreen
+        function onStateChanged() {
+            if (mainScreen.state === "update")
+                updater.resetProgress()
         }
     }
 

@@ -64,6 +64,16 @@ Rectangle {
     property alias p1Bar: p1Bar
     property alias p1Used: p1Used
     property alias partNote: partNote
+    // ---- FRAM row (CAN_PDM only, under the slots) ----
+    property alias framRow: framRow
+    property alias framCopyA: framCopyA
+    property alias framDotA: framDotA
+    property alias framTextA: framTextA
+    property alias framCopyB: framCopyB
+    property alias framDotB: framDotB
+    property alias framTextB: framTextB
+    property alias btnFramErase: btnFramErase
+    property alias maFramErase: maFramErase
     property alias flashInfo: flashInfo
     property alias mapSys: mapSys
     property alias mapOta0: mapOta0
@@ -810,6 +820,121 @@ Rectangle {
             text: qsTr("Data read from the board")
             color: "#8fa3bf"
             font.pixelSize: 12
+        }
+
+        // FRAM with the parameters (CAN_PDM): shown instead of the note
+        Rectangle {
+            id: framRow
+            x: 16
+            y: 248
+            width: 596
+            height: 42
+            radius: 9
+            color: "#0c1d36"
+            border.color: "#243a5c"
+            border.width: 1
+            visible: false
+
+            Text {
+                x: 12
+                y: 5
+                text: qsTr("FRAM")
+                color: "#ffffff"
+                font.pixelSize: 13
+                font.bold: true
+            }
+            Text {
+                x: 12
+                y: 23
+                text: qsTr("parameters · 2 KB")
+                color: "#8fa3bf"
+                font.pixelSize: 10
+            }
+
+            Rectangle {
+                id: framCopyA
+                x: 118
+                y: 7
+                width: 176
+                height: 28
+                radius: 6
+                color: "#0a1830"
+                border.color: "#1e3354"
+                border.width: 1
+                Rectangle {
+                    id: framDotA
+                    x: 10
+                    y: 10
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: "#22c55e"
+                }
+                Text {
+                    id: framTextA
+                    x: 26
+                    width: 146
+                    height: 28
+                    text: qsTr("Copy A")
+                    color: "#e6edf7"
+                    font.pixelSize: 12
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
+            Rectangle {
+                id: framCopyB
+                x: 302
+                y: 7
+                width: 156
+                height: 28
+                radius: 6
+                color: "#0a1830"
+                border.color: "#1e3354"
+                border.width: 1
+                Rectangle {
+                    id: framDotB
+                    x: 10
+                    y: 10
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: "#22c55e"
+                }
+                Text {
+                    id: framTextB
+                    x: 26
+                    width: 126
+                    height: 28
+                    text: qsTr("Copy B")
+                    color: "#e6edf7"
+                    font.pixelSize: 12
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
+            Rectangle {
+                id: btnFramErase
+                x: 466
+                y: 7
+                width: 120
+                height: 28
+                radius: 6
+                color: "#3a1518"
+                Text {
+                    anchors.fill: parent
+                    text: qsTr("Erase FRAM")
+                    color: "#f87171"
+                    font.pixelSize: 12
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                MouseArea {
+                    id: maFramErase
+                    anchors.fill: parent
+                }
+            }
         }
 }
     /* ================= PANEL: STATE AND BUS ================= */

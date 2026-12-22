@@ -16,6 +16,7 @@ constexpr quint8 MSG_VALUE = 0xB0;
 constexpr quint8 MSG_ACK   = 0xB1;
 
 constexpr quint8 PAR_NODE_ID = 0x04;      // CANUPD_PAR_NODE_ID, common to every board
+constexpr quint8 PAR_CAN_BITRATE = 0x0A;  // CANUPD_PAR_CAN_BITRATE, kbit/s, saved at once, used after a restart
 
 constexpr quint8 ST_OK      = 0;
 constexpr quint8 ST_FLASH   = 4;
@@ -44,6 +45,9 @@ PdmConfig::PdmConfig(CanBackend *can, QObject *parent)
 
     m_liveTimer.setInterval(200);
     connect(&m_liveTimer, &QTimer::timeout, this, &PdmConfig::readLive);
+
+    m_retryTimer.setSingleShot(true);
+    connect(&m_retryTimer, &QTimer::timeout, this, &PdmConfig::retryRead);
 }
 
 
@@ -64,6 +68,10 @@ void PdmConfig::open(int node)
     emit nodeChanged();
 
     m_live.clear();
+    m_liveWasOnline = false;
+    m_liveSeen = false;
+    m_retrying = false;
+    m_restarted = false;
     m_liveTimer.start();
     readAll();
 }
@@ -71,6 +79,8 @@ void PdmConfig::open(int node)
 void PdmConfig::close()
 {
     m_liveTimer.stop();
+    m_retryTimer.stop();
+    m_retrying = false;
     if (m_job != JobNone)
         finishJob(false, QString());
     if (m_node >= 0)
@@ -91,13 +101,16 @@ void PdmConfig::readAll()
     if (m_node < 0)
         return;
 
+    m_retryTimer.stop();
+    m_fullRead = true;
+
     m_board.clear();
     m_edit.clear();
     m_refused.clear();
     m_loaded = false;
     touch();
 
-    QList<quint8> globals = { PAR_NODE_ID };
+    QList<quint8> globals = { PAR_NODE_ID, PAR_CAN_BITRATE };
     for (int p = PDM_PAR_KEYPAD_ADDRESS; p <= PDM_PAR_TLM_PERIOD; ++p)    globals << quint8(p);
     for (int p = PDM_PAR_TEMP_WARNING;   p <= PDM_PAR_BATT_GAIN; ++p)     globals << quint8(p);
     for (int p = PDM_PAR_INFO_SOURCE;    p <= PDM_PAR_INFO_ACTIVE_NODE; ++p) globals << quint8(p);
@@ -138,7 +151,7 @@ void PdmConfig::readAll()
 bool PdmConfig::isSigned16(int param)
 {
     return (param >= PDM_PAR_TEMP_WARNING && param <= PDM_PAR_TEMP_ALERT_LED)
-    || param == PDM_PAR_OUT_AN_ON || param == PDM_PAR_OUT_AN_OFF
+        || param == PDM_PAR_OUT_AN_ON || param == PDM_PAR_OUT_AN_OFF
         || param == PDM_PAR_AIN_P1_VALUE || param == PDM_PAR_AIN_P2_VALUE;
 }
 
@@ -336,6 +349,25 @@ void PdmConfig::setNode(int newNode)
 }
 
 
+void PdmConfig::setOutput(int output, bool on)
+{
+    if (m_node < 0 || output < 0 || output >= NUM_OUTPUTS)
+        return;
+
+    // Sent outside the request queue: it must work while nothing else is going
+    // on and needs no retry (the telemetry shows the new state at once).
+    QByteArray d;
+    d.append(char(CMD_WRITE));
+    d.append(char(PDM_PAR_OUTPUT_CMD));
+    d.append(char(output));
+    d.append(char(0));
+    d.append(char(on ? 1 : 0));
+    d.append(3, char(0));
+    if (!m_can->sendFrame(0x600u + quint32(m_node), d))
+        emit message(tr("USB-CAN not connected"), true);
+}
+
+
 /* ============================================================================
  * Request engine
  * ============================================================================ */
@@ -398,10 +430,30 @@ void PdmConfig::pump()
         return;
 
     // Everything answered
+    if (m_job == JobRead && !m_fullRead) {
+        finishJob(true, QString());             // information values only: nothing else changes
+        return;
+    }
     if (m_job == JobRead) {
         m_loaded = (m_failed == 0);
-        finishJob(m_failed == 0, m_failed == 0 ? QString()
-                                               : tr("%1 values did not arrive from the board: read again").arg(m_failed));
+        if (m_loaded) {
+            QString text;
+            if (m_restarted)
+                text = tr("The board restarted: values read again");
+            else if (m_retrying)
+                text = tr("Values read");
+            m_retrying = false;
+            m_restarted = false;
+            finishJob(true, text);
+        } else {
+            // Not every value arrived (board restarting, bus busy, ...): new try
+            // in 5 s while the page is open. The message is shown only once.
+            const QString text = m_retrying ? QString()
+                : tr("%1 values did not arrive from the board: new try in 5 s").arg(m_failed);
+            m_retrying = true;
+            finishJob(false, text);
+            m_retryTimer.start(5000);
+        }
     } else if (m_job == JobWrite) {
         nextWritePass();
     }
@@ -428,7 +480,7 @@ void PdmConfig::nextWritePass()
 
     if (!m_refused.isEmpty())
         finishJob(false, tr("%1 values refused by the board: they do not fit with the other values (red)")
-                             .arg(m_refused.size()));
+                  .arg(m_refused.size()));
     else if (m_failed > 0)
         finishJob(false, tr("%1 values got no answer from the board").arg(m_failed));
     else
@@ -455,7 +507,7 @@ void PdmConfig::onTimeout()
     for (int i = 0; i < m_inFlight.size(); ++i) {
         Request &r = m_inFlight[i];
         const int limit = (r.cmd == CMD_SAVE) ? SAVE_TIMEOUT
-                          : (r.cmd == CMD_RESET) ? RESET_TIMEOUT : TIMEOUT_MS;
+                        : (r.cmd == CMD_RESET) ? RESET_TIMEOUT : TIMEOUT_MS;
         if (now - r.sentMs < limit)
             continue;
 
@@ -476,6 +528,17 @@ void PdmConfig::onTimeout()
         }
     }
 
+    // Read: the first requests got no answer at all (board off or restarting).
+    // Stop here instead of sending 230 requests to nobody; new try in 5 s.
+    if (m_job == JobRead && m_failed >= WINDOW && m_failed == m_done) {
+        const QString text = m_retrying ? QString()
+            : tr("The board does not answer: new try in 5 s");
+        m_retrying = true;
+        finishJob(false, text);
+        m_retryTimer.start(5000);
+        return;
+    }
+
     emit stateChanged();
     pump();
 }
@@ -493,8 +556,14 @@ void PdmConfig::onFrame(quint32 id, const QByteArray &p)
     const quint8 type = quint8(p[0]);
     if (type == MSG_VALUE && p.size() >= 8) {
         const quint32 v = quint32(quint8(p[4])) | (quint32(quint8(p[5])) << 8)
-        | (quint32(quint8(p[6])) << 16) | (quint32(quint8(p[7])) << 24);
+                        | (quint32(quint8(p[6])) << 16) | (quint32(quint8(p[7])) << 24);
         handleValue(quint8(p[1]), quint8(p[2]), v);
+    } else if (type == MSG_ACK && p.size() >= 4 && quint8(p[2]) == PDM_PAR_OUTPUT_CMD) {
+        // Answer to setOutput(): only a refusal is shown
+        if (quint8(p[3]) == ST_UNKNOWN)
+            emit message(tr("This firmware cannot switch the outputs from BusWrench"), true);
+        else if (quint8(p[3]) != ST_OK)
+            emit message(tr("Command refused: the output is not used"), true);
     } else if (type == MSG_ACK && p.size() >= 4) {
         handleAck(quint8(p[1]), quint8(p[2]), quint8(p[3]));
     }
@@ -575,9 +644,10 @@ void PdmConfig::handleAck(quint8 cmd, quint8 param, quint8 status)
         break;
 
     case CMD_SAVE:
-        if (status == ST_OK)
+        if (status == ST_OK) {
             finishJob(true, tr("Saved in the memory of the board"));
-        else if (status == ST_FLASH)
+            readInfo();                          // copy A/B and save counter have changed
+        } else if (status == ST_FLASH)
             finishJob(false, tr("Memory error on the board: not saved"));
         else
             finishJob(false, tr("Not saved: some values do not fit together (code %1)").arg(status));
@@ -636,7 +706,19 @@ void PdmConfig::readLive()
     QVariantMap live;
     qint64 age = -1;
     const QList<int> st = bytesOf(0x00, &age);
-    live["online"] = (st.size() >= 8 && age >= 0 && age < 1000);
+    const bool online = (st.size() >= 8 && age >= 0 && age < 1000);
+    live["online"] = online;
+
+    // The telemetry stopped and started again: the board restarted. Its RAM
+    // values may be different from the page (changes not saved are lost):
+    // read everything again 1 s later, when the board has settled.
+    if (online && !m_liveWasOnline && m_liveSeen && !busy()) {
+        m_restarted = true;
+        m_retryTimer.start(1000);
+    }
+    if (online)
+        m_liveSeen = true;
+    m_liveWasOnline = online;
     if (st.size() >= 8) {
         live["state"]   = st[1];
         live["totalA"]  = u16(st, 2) / 10.0;
@@ -676,4 +758,42 @@ void PdmConfig::readLive()
 
     m_live = live;
     emit liveChanged();
+}
+
+
+/* ============================================================================
+ * Information values only (source, save counter, layout version, active node)
+ * ============================================================================
+ * After a save the board writes the other FRAM copy and the counter grows:
+ * only these 4 values are read again, the changes on the page are kept.
+ */
+void PdmConfig::readInfo()
+{
+    if (m_node < 0 || busy())
+        return;
+
+    QList<Request> list;
+    for (int p = PDM_PAR_INFO_SOURCE; p <= PDM_PAR_INFO_ACTIVE_NODE; ++p) {
+        Request r;
+        r.cmd = CMD_READ;
+        r.param = quint8(p);
+        list << r;
+    }
+    m_fullRead = false;
+    startJob(JobRead, list);
+}
+
+
+/* ============================================================================
+ * Automatic read again (failed read, restart of the board)
+ * ============================================================================ */
+void PdmConfig::retryRead()
+{
+    if (m_node < 0)
+        return;
+    if (busy()) {
+        m_retryTimer.start(1000);               // a job is running: try a bit later
+        return;
+    }
+    readAll();
 }

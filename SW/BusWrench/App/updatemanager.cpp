@@ -599,6 +599,23 @@ void UpdateManager::updateProgress()
     }
 }
 
+// The Update page is opened again: a finished update (100 %, "Update
+// completed", error) is not shown any more. Nothing changes during an update.
+void UpdateManager::resetProgress()
+{
+    if (m_busy)
+        return;
+
+    m_progress = 0.0;
+    m_eta = QStringLiteral("--:--");
+    emit progressChanged();
+
+    m_outcome = 0;                              // no result shown
+    setStatus(m_data.isEmpty() ? QStringLiteral("Select a firmware file")
+                               : ((m_isEsp || m_isStm32) ? QStringLiteral("File ready")
+                                                         : QStringLiteral("This is not a valid firmware file")));
+}
+
 // Error: the board is told to cancel, and keeps its old firmware.
 void UpdateManager::fail(const QString &reason)
 {

@@ -386,6 +386,7 @@ void CanBackend::handleFrame(const QCanBusFrame &f)
     case 0xA2:                                    // DETAIL_C
     case 0xA3:                                    // PART_A
     case 0xA4:                                    // PART_B
+    case 0xA6:                                    // DETAIL_FRAM (CAN_PDM: the two parameter copies)
         m_devices->setDetails(node, p);
         break;
     case 0xA5:                                    // ACTION_ACK: [0xA5, command, result]

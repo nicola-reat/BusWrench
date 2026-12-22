@@ -94,6 +94,9 @@ public:
     Q_INVOKABLE void save();
     Q_INVOKABLE void factoryReset();
     Q_INVOKABLE void setNode(int newNode);
+    // Switches an output ON or OFF now, as a key press (not saved). An output
+    // in fault is reset when it is switched ON.
+    Q_INVOKABLE void setOutput(int output, bool on);
 
 signals:
     void nodeChanged();
@@ -109,6 +112,8 @@ private slots:
     void onFrame(quint32 id, const QByteArray &payload);
     void onTimeout();
     void readLive();
+    void retryRead();
+    void readInfo();                    // reads again only the 4 information values (after a save)
 
 private:
     enum Job { JobNone, JobRead, JobWrite, JobSave, JobReset, JobNode };
@@ -162,6 +167,17 @@ private:
     QTimer m_timeoutTimer;              // checks the requests without answer
     QTimer m_liveTimer;                 // reads the telemetry frames
     QVariantMap m_live;
+
+    // Automatic read again
+    //   - a read that did not get every value: new try after 5 s, while the page is open
+    //   - the board stopped sending telemetry and started again (restart): read
+    //     again 1 s later, the values in its RAM may have changed
+    QTimer m_retryTimer;
+    bool m_retrying = false;            // a failed read is being tried again (one message only)
+    bool m_liveWasOnline = false;       // telemetry seen at the previous check
+    bool m_liveSeen = false;            // telemetry seen at least once since open()
+    bool m_restarted = false;           // the next read follows a restart of the board
+    bool m_fullRead = false;            // the read in progress is readAll() (not readInfo())
 };
 
 #endif // PDMCONFIG_H

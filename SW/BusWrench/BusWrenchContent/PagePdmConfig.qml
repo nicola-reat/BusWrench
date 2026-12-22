@@ -43,6 +43,7 @@ Rectangle {
 
     // ---- parameter numbers (pdm_param_ids.h) ----
     readonly property int pNode: 0x04
+    readonly property int pCanKbit: 0x0A        // common to every board, kbit/s
     readonly property int pKeypadAddr: 0x50
     readonly property int pBrightness: 0x51
     readonly property int pTlmBase: 0x52
@@ -511,13 +512,29 @@ Rectangle {
                             }
                         }
 
-                        // State and current
-                        Text {
-                            x: 174; y: 0; width: 34; height: 42
-                            verticalAlignment: Text.AlignVCenter
-                            font.pixelSize: 11; font.bold: true
-                            text: row.lv.fault ? qsTr("FAULT") : row.lv.on ? qsTr("ON") : qsTr("OFF")
-                            color: row.lv.fault ? "#f87171" : row.lv.on ? "#22c55e" : "#5b6e8c"
+                        // State: a click switches the output (as a key press, not saved)
+                        Rectangle {
+                            id: stateBtn
+                            x: 172; y: 10; width: 40; height: 22; radius: 11
+                            readonly property bool usable: row.used && page.liveOk && row.lv.on !== undefined
+                            color: row.lv.fault ? "#3a1518" : row.lv.on ? "#0f3a24" : "#13223a"
+                            border.width: stateMa.containsMouse && usable ? 1 : 0
+                            border.color: "#1e7bff"
+                            Text {
+                                anchors.centerIn: parent
+                                font.pixelSize: 10; font.bold: true
+                                text: row.lv.fault ? qsTr("FAULT") : row.lv.on ? qsTr("ON") : qsTr("OFF")
+                                color: row.lv.fault ? "#f87171" : row.lv.on ? "#22c55e" : "#5b6e8c"
+                            }
+                            MouseArea {
+                                id: stateMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                enabled: stateBtn.usable
+                                cursorShape: Qt.PointingHandCursor
+                                // In fault: ON again (the fault is reset), otherwise toggle
+                                onClicked: pdm.setOutput(row.out, row.lv.fault ? true : !row.lv.on)
+                            }
                         }
                         Text {
                             x: 212; y: 0; width: 60; height: 42
@@ -789,8 +806,40 @@ Rectangle {
                 NumField { x: 186; y: 183; width: 90; param: page.pKeypadAddr; hex: true; hexDigits: 2 }
                 Text { x: 286; y: 182; height: 28; text: "J1939"; color: "#8fa3bf"; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
 
+                // Bus speed: sent with "Send to board", saved at once, used after a restart
+                Label { x: 16; y: 222; height: 28; text: qsTr("CAN speed (kbit/s)") }
+                Row {
+                    x: 186; y: 223; spacing: 6
+                    readonly property var cur: page.val(page.pCanKbit, 0)
+                    readonly property bool changed: { pdm.revision; return pdm.isChanged(page.pCanKbit, 0) }
+                    id: kbitRow
+                    Repeater {
+                        model: [125, 250, 500, 1000]
+                        Rectangle {
+                            width: 56; height: 26; radius: 5
+                            readonly property bool sel: kbitRow.cur === modelData
+                            color: sel ? "#1e7bff" : "#0a1830"
+                            border.color: sel && kbitRow.changed ? "#f5a524" : "#2a4570"
+                            border.width: 1
+                            opacity: kbitRow.cur === undefined ? 0.4 : 1.0
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData
+                                color: parent.sel ? "#ffffff" : "#c9d6ea"
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: kbitRow.cur !== undefined
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: pdm.setValue(page.pCanKbit, 0, modelData)
+                            }
+                        }
+                    }
+                }
+
                 Rectangle {
-                    x: 16; y: 232; width: 420; height: 76; radius: 8
+                    x: 16; y: 266; width: 420; height: 118; radius: 8
                     color: "#2a1f0a"
                     border.color: "#5a4214"
                     Text {
@@ -799,6 +848,7 @@ Rectangle {
                         wrapMode: Text.WordWrap
                         color: "#f5c76b"; font.pixelSize: 12
                         text: qsTr("Node change: saved at once, used after a restart. BusWrench restarts the board and scans the bus again. Put a new board alone on the bus the first time.")
+                              + "\n" + qsTr("CAN speed: used after a restart. Set the same speed on the keypad, on every other board of the bus and on the USB-CAN adapter, or the PDM is no longer reachable. Without a valid firmware the bootloader listens at 250 kbit/s.")
                     }
                 }
             }

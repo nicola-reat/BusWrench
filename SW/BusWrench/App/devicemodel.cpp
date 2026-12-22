@@ -263,6 +263,13 @@ QVariantMap DeviceModel::infoFor(int nodeId) const
             m[QStringLiteral("p%1Used").arg(s)]    = int(pt.usedKb);
             m[QStringLiteral("p%1Version").arg(s)] = pt.version;
         }
+        // FRAM of a CAN_PDM: state (0 empty, 1 valid, 2 damaged) and save counter of each copy
+        m["framKnown"]  = it.framKnown;
+        m["framStateA"] = int(it.framState[0]);
+        m["framStateB"] = int(it.framState[1]);
+        m["framInUse"]  = int(it.framInUse);
+        m["framSeqA"]   = int(it.framSeq[0]);
+        m["framSeqB"]   = int(it.framSeq[1]);
         return m;
     }
     return {};     // node not found (for example after a new scan)
@@ -331,6 +338,16 @@ void DeviceModel::setDetails(quint8 nodeId, const QByteArray &p)
                          : QStringLiteral("%1.%2.%3").arg(u8(2)).arg(u8(3)).arg(u8(4));
         break;
     }
+
+    case 0xA6:                                   // DETAIL_FRAM (CAN_PDM)
+        if (p.size() < 8) return;
+        it.framKnown = true;
+        it.framState[0] = u8(1);
+        it.framState[1] = u8(2);
+        it.framInUse = u8(3);
+        it.framSeq[0] = quint16(u8(4) | (u8(5) << 8));
+        it.framSeq[1] = quint16(u8(6) | (u8(7) << 8));
+        break;
 
     default:
         return;

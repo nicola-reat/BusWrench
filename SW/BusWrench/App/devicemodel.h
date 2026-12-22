@@ -118,6 +118,11 @@ private:
         };
         Part part[2];               // 0 = ota_0, 1 = ota_1
         quint8 flashMb = 0;         // size of the flash chip in MB (0 = not known)
+        // ---- FRAM with the parameters (CAN_PDM only, frame DETAIL_FRAM 0xA6) ----
+        bool framKnown = false;     // the board sent the FRAM frame
+        quint8 framState[2] = { 0, 0 };   // copy A / B: 0 empty, 1 valid, 2 damaged
+        quint8 framInUse = 0xFF;    // 0 = A, 1 = B, 0xFF = none (factory values)
+        quint16 framSeq[2] = { 0, 0 };    // save counter of each copy
     };
 
     // Returns the row of a node, adding it to the list if it does not exist.
