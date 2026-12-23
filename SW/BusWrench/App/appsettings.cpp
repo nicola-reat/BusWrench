@@ -10,6 +10,7 @@ AppSettings::AppSettings(QObject *parent)
     QSettings s;
     m_bitrate = s.value("can/bitrate", 500).toInt();
     m_autoRescan = s.value("update/autoRescan", true).toBool();
+    m_adapter = s.value("can/adapter", QStringLiteral("auto")).toString();
 
     // Language: the saved one, or the one of Windows the first time
     // (Italian if Windows is in Italian, English for everything else).
@@ -50,4 +51,14 @@ void AppSettings::setLanguage(const QString &lang)
     m_language = lang;
     QSettings().setValue("ui/language", m_language);
     emit languageChanged();
+}
+
+void AppSettings::setAdapter(const QString &port)
+{
+    const QString p = port.isEmpty() ? QStringLiteral("auto") : port;
+    if (p == m_adapter)
+        return;
+    m_adapter = p;
+    QSettings().setValue("can/adapter", m_adapter);
+    emit adapterChanged();
 }

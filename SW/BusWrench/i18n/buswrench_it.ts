@@ -4,6 +4,34 @@
 <context>
     <name>App</name>
     <message>
+        <source>Automatic · no adapter found</source>
+        <translation>Automatico · nessun adattatore trovato</translation>
+    </message>
+    <message>
+        <source>PEAK PCAN-USB · not found</source>
+        <translation>PEAK PCAN-USB · non trovato</translation>
+    </message>
+    <message>
+        <source> · not connected</source>
+        <translation> · non collegato</translation>
+    </message>
+    <message>
+        <source>Connected through the USB of a CAN_PDM: the bus runs at the speed saved in the PDM (%1 kbit/s), the speed below is not used.</source>
+        <translation>Collegato tramite la USB di una CAN_PDM: il bus va alla velocità salvata nella PDM (%1 kbit/s), la velocità qui sotto non viene usata.</translation>
+    </message>
+    <message>
+        <source>Adapter: </source>
+        <translation>Adattatore: </translation>
+    </message>
+    <message>
+        <source>This CAN_PDM is the adapter in use: update it through another adapter (PCAN-USB, CANable) or through the USB of the other PDM</source>
+        <translation>Questa CAN_PDM è l'adattatore in uso: aggiornala con un altro adattatore (PCAN-USB, CANable) o tramite la USB dell'altra PDM</translation>
+    </message>
+    <message>
+        <source>This CAN_PDM is the adapter in use: its bootloader has no USB</source>
+        <translation>Questa CAN_PDM è l'adattatore in uso: il suo bootloader non ha la USB</translation>
+    </message>
+    <message>
         <source> · FRAM 2 KB</source>
         <translation> · FRAM 2 KB</translation>
     </message>
@@ -614,6 +642,22 @@
 </context>
 <context>
     <name>CanBackend</name>
+    <message>
+        <source>Connect a PCAN-USB, CANable, WeAct or CAN_PDM</source>
+        <translation>Collega un PCAN-USB, CANable, WeAct o CAN_PDM</translation>
+    </message>
+    <message>
+        <source>CAN_PDM connected on USB</source>
+        <translation>CAN_PDM collegata in USB</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatico</translation>
+    </message>
+    <message>
+        <source>serial port</source>
+        <translation>porta seriale</translation>
+    </message>
     <message>
         <source>USB-CAN not connected</source>
         <translation>USB-CAN non connesso</translation>
@@ -2210,6 +2254,33 @@
     <message>
         <source>Factory values not saved (code %1)</source>
         <translation>Valori di fabbrica non salvati (codice %1)</translation>
+    </message>
+</context>
+<context>
+    <name>SlcanDevice</name>
+    <message>
+        <source>Cannot open %1: %2</source>
+        <translation>Impossibile aprire %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 does not answer as an slcan adapter</source>
+        <translation>%1 non risponde come un adattatore slcan</translation>
+    </message>
+    <message>
+        <source>The adapter does not accept %1 kbit/s</source>
+        <translation>L'adattatore non accetta %1 kbit/s</translation>
+    </message>
+    <message>
+        <source>The adapter refused to open the channel</source>
+        <translation>L'adattatore ha rifiutato di aprire il canale</translation>
+    </message>
+    <message>
+        <source>Adapter lost: %1</source>
+        <translation>Adattatore perso: %1</translation>
+    </message>
+    <message>
+        <source>Frame not supported by slcan</source>
+        <translation>Frame non supportato da slcan</translation>
     </message>
 </context>
 </TS>

@@ -188,25 +188,32 @@ Rectangle {
             Text {
                 id: statusTitle
                 x: 38
-                y: 12
-                width: 200
+                y: 9
+                width: 202
                 height: 22
                 color: "#22c55e"
                 text: qsTr("USB-CAN connected")
+                elide: Text.ElideRight
                 font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
                 font.weight: Font.Bold
             }
 
+            // Up to two lines: long adapter names (CAN_PDM on a COM port) wrap,
+            // anything longer ends with "..."
             Text {
                 id: statusSub
                 x: 38
-                y: 36
-                width: 200
-                height: 20
+                y: 33
+                width: 202
+                height: 30
                 color: "#8fa3bf"
                 text: qsTr("PCAN-USB | 125 kbit/s")
-                font.pixelSize: 12
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                lineHeight: 0.95
             }
 
             Image {

@@ -26,7 +26,7 @@ set(QML_IMPORT_PATH ${QT_QML_OUTPUT_DIRECTORY}
     FORCE
 )
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickTimeline ShaderTools SerialBus LinguistTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickTimeline ShaderTools SerialBus SerialPort LinguistTools)
 qt_standard_project_setup()
 
 qt_add_executable(${CMAKE_PROJECT_NAME}
@@ -38,6 +38,7 @@ qt_add_executable(${CMAKE_PROJECT_NAME}
     App/nodeconfig.h App/nodeconfig.cpp
     App/pdmconfig.h App/pdmconfig.cpp
     App/pdm_param_ids.h
+    App/slcandevice.h App/slcandevice.cpp
 )
 
 # Italian translation: i18n/buswrench_it.ts is compiled into buswrench_it.qm
@@ -108,6 +109,7 @@ endif()
 
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE
     Qt6::SerialBus
+    Qt6::SerialPort
 )
 
 include(GNUInstallDirs)

@@ -8,6 +8,7 @@
 #include <QTimer>         // Periodic adapter detection and reconnection.
 #include <QDateTime>      // SENSOR: time of the last sensor frame.
 #include <cstring>        // std::memcpy: bits of a float
+#include "slcandevice.h"   // slcan adapters (CANable, WeAct, CAN_PDM on USB)
 // Windows API definitions required by PCAN-Basic.
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -116,47 +117,110 @@ void CanBackend::setStatus(bool ok, const QString &title, const QString &detail)
     emit statusChanged();
 }
 
-// Detects an available PEAK adapter and establishes the CAN connection.
+// Looks for an adapter and opens it. Adapter setting (Settings page):
+//   "auto" - a PEAK PCAN-USB first, then the slcan adapters known by their
+//            USB IDs (CANable, WeAct, CAN_PDM on USB)
+//   "peak" - only the PEAK PCAN-USB
+//   "COM5" - the slcan adapter on that serial port
 void CanBackend::connectBus()
 {
     // Prevent multiple connection attempts if a device is already active.
     if (m_dev)
         return;
 
-    // Retrieve the list of available PEAK CAN adapters.
-    QString err;
+    const bool automatic = (m_adapterPort == QStringLiteral("auto"));
 
-    const auto list = QCanBus::instance()->availableDevices(
-        QStringLiteral("peakcan"), &err);
+    if (automatic || m_adapterPort == QStringLiteral("peak")) {
+        if (connectPeak())
+            return;
+        if (!automatic) {
+            setStatus(false, QStringLiteral("USB-CAN not found"),
+                      QStringLiteral("Connect the PCAN-USB adapter"));
+            return;
+        }
+    }
 
-    qDebug() << "Available PEAK adapters:" << list.size()
-             << "Error:" << err;
+    if (automatic) {
+        // Ports that did not answer as slcan adapters are not tried again
+        // until they are unplugged (opening them blocks for a moment).
+        QSet<QString> present;
+        for (const SlcanDevice::PortInfo &p : SlcanDevice::ports()) {
+            present.insert(p.port);
+            if (!p.known || m_badPorts.contains(p.port))
+                continue;
+            if (connectSlcan(p.port, true))
+                return;
+            m_badPorts.insert(p.port);
+        }
+        m_badPorts.intersect(present);
 
-    // No adapter detected.
-    if (list.isEmpty()) {
-        setStatus(false,
-                  QStringLiteral("USB-CAN not found"),
-                  err.isEmpty()
-                      ? QStringLiteral("Connect the PCAN-USB adapter")
-                      : err);
+        setStatus(false, QStringLiteral("USB-CAN not found"),
+                  QStringLiteral("Connect a PCAN-USB, CANable, WeAct or CAN_PDM"));
         return;
     }
 
-    // Create a CAN device instance using the first available adapter.
+    // Port chosen by hand: if it fails, the status shows the error of the adapter
+    connectSlcan(m_adapterPort, false);
+}
+
+// Opens the first PEAK adapter, if there is one.
+bool CanBackend::connectPeak()
+{
+    QString err;
+    const auto list = QCanBus::instance()->availableDevices(QStringLiteral("peakcan"), &err);
+    if (list.isEmpty())
+        return false;
+
     QCanBusDevice *dev = QCanBus::instance()->createDevice(
         QStringLiteral("peakcan"), list.first().name(), &err);
-
     if (!dev) {
         setStatus(false, QStringLiteral("Adapter error"), err);
-        return;
+        return false;
     }
 
+    // Configure CAN bitrate (the value chosen in the Settings page, in bit/s).
+    dev->setConfigurationParameter(QCanBusDevice::BitRateKey, QVariant(m_bitrate * 1000));
+    m_kind = AdapterPeak;
+    if (!attachDevice(dev))
+        return false;
+
+    m_adapterName = QStringLiteral("PCAN-USB · %1").arg(list.first().name());
+    m_adapterKbit = m_bitrate;
+    setStatus(true, QStringLiteral("USB-CAN connected"),
+              QStringLiteral("PCAN-USB | %1 kbit/s").arg(m_bitrate));
+    return true;
+}
+
+// Opens an slcan adapter on one serial port.
+bool CanBackend::connectSlcan(const QString &port, bool automatic)
+{
+    auto *dev = new SlcanDevice(port, automatic);
+    dev->setConfigurationParameter(QCanBusDevice::BitRateKey, QVariant(m_bitrate * 1000));
+    m_kind = AdapterSlcan;
+    if (!attachDevice(dev))
+        return false;
+
+    m_adapterName = dev->adapterName();
+    m_adapterKbit = dev->speedKbit();
+    m_adapterIsPdm = dev->isPdm();
+    m_adapterPdmNode = dev->pdmNode();
+    if (dev->isPdm()) {
+        // The CAN_PDM keeps its own speed: BusWrench uses it
+        setStatus(true, QStringLiteral("CAN_PDM connected on USB"),
+                  QStringLiteral("%1 | %2 kbit/s").arg(m_adapterName).arg(m_adapterKbit));
+    } else {
+        setStatus(true, QStringLiteral("USB-CAN connected"),
+                  QStringLiteral("%1 | %2 kbit/s").arg(m_adapterName).arg(m_adapterKbit));
+    }
+    return true;
+}
+
+// Connects the signals of a new adapter and opens it. On failure the device
+// is deleted and the status shows the error.
+bool CanBackend::attachDevice(QCanBusDevice *dev)
+{
     // Assign ownership to CanBackend.
     dev->setParent(this);
-
-    // Configure CAN bitrate (the value chosen in the Settings page, in bit/s).
-    dev->setConfigurationParameter(
-        QCanBusDevice::BitRateKey, QVariant(m_bitrate * 1000));
 
     // Monitor CAN device state changes.
     connect(dev, &QCanBusDevice::stateChanged, this,
@@ -200,9 +264,11 @@ void CanBackend::connectBus()
 
                 // Bus errors (for example a frame that no node acknowledges)
                 // do not mean the adapter was lost: declare a disconnection
-                // only if the PCAN-USB hardware is really missing.
-                if (error == QCanBusDevice::ConnectionError ||
-                    error == QCanBusDevice::ReadError) {
+                // only if the PCAN-USB hardware is really missing. An slcan
+                // adapter that is unplugged closes itself (stateChanged above).
+                if (m_kind == AdapterPeak &&
+                    (error == QCanBusDevice::ConnectionError ||
+                     error == QCanBusDevice::ReadError)) {
 
                     const TPCANStatus status = CAN_GetStatus(PCAN_USBBUS1);
                     if (status & PCAN_ERROR_ILLHW)
@@ -218,21 +284,46 @@ void CanBackend::connectBus()
         qWarning() << "CAN connection failed:" << error;
 
         dev->deleteLater();
+        m_kind = AdapterNone;
 
         setStatus(false,
                   QStringLiteral("Connection failed"),
                   error);
-        return;
+        return false;
     }
 
     // Connection established successfully.
     m_dev = dev;
-
-    setStatus(true,
-              QStringLiteral("USB-CAN connected"),
-              QStringLiteral("PCAN-USB | %1 kbit/s").arg(m_bitrate));
-
     qDebug() << "CAN adapter connected successfully.";
+    return true;
+}
+
+// List for the adapter choice of the Settings page.
+QVariantList CanBackend::adapterPorts() const
+{
+    QVariantList list;
+    list.append(QVariantMap{ { "port", "auto" }, { "label", tr("Automatic") } });
+    list.append(QVariantMap{ { "port", "peak" }, { "label", QStringLiteral("PEAK PCAN-USB") } });
+    for (const SlcanDevice::PortInfo &p : SlcanDevice::ports()) {
+        list.append(QVariantMap{
+            { "port", p.port },
+            { "label", QStringLiteral("%1 · %2").arg(p.port, p.label.isEmpty() ? tr("serial port") : p.label) },
+            { "known", p.known } });
+    }
+    return list;
+}
+
+// New adapter choice: close the adapter in use and look again.
+void CanBackend::setAdapterPort(const QString &port)
+{
+    const QString p = port.isEmpty() ? QStringLiteral("auto") : port;
+    if (p == m_adapterPort && m_dev)
+        return;
+    m_adapterPort = p;
+    m_badPorts.clear();
+    emit adapterPortChanged();
+    disconnectBus();
+    QTimer::singleShot(300, this, &CanBackend::connectBus);
 }
 
 // Handles an unexpected CAN adapter disconnection.
@@ -254,6 +345,9 @@ void CanBackend::handleDeviceDisconnected()
 
     // The adapter is gone: the devices found on the bus are no longer valid.
     m_devices->clear();
+    m_kind = AdapterNone;
+    m_adapterName.clear();
+    m_adapterIsPdm = false;
 
     // Update the QML connection status.
     setStatus(false,
@@ -270,6 +364,10 @@ void CanBackend::checkHardware()
         connectBus();
         return;
     }
+
+    // An slcan adapter reports by itself when it is unplugged.
+    if (m_kind != AdapterPeak)
+        return;
 
     // Check the physical status of the first PEAK USB channel.
     TPCANStatus status = CAN_GetStatus(PCAN_USBBUS1);
@@ -310,6 +408,9 @@ void CanBackend::disconnectBus()
 
     // Empty the device list shown in the UI.
     m_devices->clear();
+    m_kind = AdapterNone;
+    m_adapterName.clear();
+    m_adapterIsPdm = false;
 
     setStatus(false,
               QStringLiteral("USB-CAN disconnected"),

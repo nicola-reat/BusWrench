@@ -57,6 +57,17 @@ class CanBackend : public QObject
     // List of devices found by the bus scan (read by the QML UI as a list model).
     Q_PROPERTY(DeviceModel* devices READ devices CONSTANT)
 
+    // Adapter in use: name ("CANable 2.0 · COM5"), whether it is a CAN_PDM on
+    // USB, and the CAN speed really used (a CAN_PDM keeps its own).
+    Q_PROPERTY(QString adapterName READ adapterName NOTIFY statusChanged)
+    Q_PROPERTY(bool adapterIsPdm READ adapterIsPdm NOTIFY statusChanged)
+    Q_PROPERTY(int adapterKbit READ adapterKbit NOTIFY statusChanged)
+    // Node of the CAN_PDM used as adapter (-1 for other adapters): that PDM
+    // cannot be updated through its own USB (its bootloader has no USB).
+    Q_PROPERTY(int adapterPdmNode READ adapterPdmNode NOTIFY statusChanged)
+    // Adapter choice of the Settings page: "auto", "peak" or a serial port ("COM5").
+    Q_PROPERTY(QString adapterPort READ adapterPort NOTIFY adapterPortChanged)
+
 public:
     // Constructor and destructor.
     explicit CanBackend(QObject *parent = nullptr);
@@ -74,6 +85,17 @@ public:
     int rxCount() const { return m_rx; }
     QString lastFrame() const { return m_last; }
     DeviceModel *devices() { return m_devices; }
+    QString adapterName() const { return m_adapterName; }
+    bool adapterIsPdm() const { return m_adapterIsPdm; }
+    int adapterPdmNode() const { return m_adapterIsPdm ? m_adapterPdmNode : -1; }
+    int adapterKbit() const { return m_dev ? m_adapterKbit : m_bitrate; }
+    QString adapterPort() const { return m_adapterPort; }
+
+    // Adapters that can be chosen: [{ port, label, known }], "auto" and "peak" first.
+    Q_INVOKABLE QVariantList adapterPorts() const;
+    // Saved choice at start-up, or a new choice from the Settings page (reconnects).
+    Q_INVOKABLE void setAdapterPort(const QString &port);
+    void setAdapterPortAtStart(const QString &port) { m_adapterPort = port.isEmpty() ? QStringLiteral("auto") : port; }
 
     // QML-accessible CAN connection control functions.
     Q_INVOKABLE void connectBus();
@@ -143,6 +165,7 @@ public:
 signals:
     // Emitted whenever the adapter connection status or related information changes.
     void statusChanged();
+    void adapterPortChanged();
 
     // Emitted whenever the RX counter or last received frame is updated.
     void rxCountChanged();
@@ -169,6 +192,20 @@ private:
 
     // Checks whether the physical PEAK adapter is still available.
     void checkHardware();
+
+    // Opening of the adapters (connectBus)
+    bool connectPeak();
+    bool connectSlcan(const QString &port, bool automatic);
+    bool attachDevice(QCanBusDevice *dev);
+
+    enum AdapterKind { AdapterNone, AdapterPeak, AdapterSlcan };
+    AdapterKind m_kind = AdapterNone;
+    QString m_adapterPort = QStringLiteral("auto");
+    QString m_adapterName;
+    bool m_adapterIsPdm = false;
+    int m_adapterPdmNode = -1;
+    int m_adapterKbit = 500;
+    QSet<QString> m_badPorts;           // automatic search: ports that are not slcan adapters
 
     // Pointer to the active Qt CAN device instance.
     // nullptr indicates that no device is currently assigned.

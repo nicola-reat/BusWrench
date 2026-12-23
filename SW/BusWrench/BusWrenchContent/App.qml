@@ -95,6 +95,7 @@ Window {
 
     // Bitrate selected in the Settings page. It is saved only when "Apply" is clicked.
     property int pendingBitrate: settings.bitrate
+    property var adapterList: []                 // filled when the adapter list opens
 
     /* ---------- Toast (message at the top right) ---------- */
 
@@ -655,6 +656,16 @@ Window {
         pageUpdate.btnChange.opacity: updater.busy ? 0.4 : 1.0
 
         // ---- Settings page ----
+        // Adapter in use, or what is being searched
+        pageSettings.adapterText.text: can.connected
+                                       ? can.adapterName
+                                       : (can.adapterPort === "auto" ? qsTr("Automatic · no adapter found")
+                                          : can.adapterPort === "peak" ? qsTr("PEAK PCAN-USB · not found")
+                                          : can.adapterPort + qsTr(" · not connected"))
+        pageSettings.speedNote.text: can.connected && can.adapterIsPdm
+                                     ? qsTr("Connected through the USB of a CAN_PDM: the bus runs at the speed saved in the PDM (%1 kbit/s), the speed below is not used.").arg(can.adapterKbit)
+                                     : qsTr("It must be the same as the boards. To change the speed of a board: Configuration, CAN tab.")
+
         // The chip of the selected bitrate is highlighted.
         pageSettings.chip125.color:  window.pendingBitrate === 125  ? "#0E2A52" : "#0A1830"
         pageSettings.chip125.border.color:  window.pendingBitrate === 125  ? "#1E7BFF" : "#2A4570"
@@ -1339,8 +1350,15 @@ Window {
         function onClicked() {
             if (updater.busy)
                 updater.abort()
-            else if (window.canStart)
-                updater.start(parseInt(window.selectedCard.nodeId))   // "0x45" -> 69
+            else if (window.canStart) {
+                const node = parseInt(window.selectedCard.nodeId)     // "0x45" -> 69
+                // The bootloader of the PDM has no USB: the link would be lost
+                if (node === can.adapterPdmNode) {
+                    window.showToast(qsTr("This CAN_PDM is the adapter in use: update it through another adapter (PCAN-USB, CANable) or through the USB of the other PDM"), true)
+                    return
+                }
+                updater.start(node)
+            }
         }
     }
 
@@ -1418,6 +1436,37 @@ Window {
     }
 
     /* ---------- Settings page actions ---------- */
+
+    // Adapter: list of the choices under the box
+    Connections {
+        target: mainScreen.pageSettings.maAdapter
+        function onClicked() {
+            if (updater.busy) {
+                window.showToast(qsTr("Not possible during an update"), true)
+                return
+            }
+            window.adapterList = can.adapterPorts()
+            adapterMenu.popup(mainScreen.pageSettings.adapterBox, 0, mainScreen.pageSettings.adapterBox.height + 4)
+        }
+    }
+    Menu {
+        id: adapterMenu
+        width: 328
+        Instantiator {
+            model: window.adapterList
+            delegate: MenuItem {
+                text: modelData.label
+                checkable: true
+                checked: modelData.port === can.adapterPort
+                onTriggered: {
+                    can.setAdapterPort(modelData.port)
+                    window.showToast(qsTr("Adapter: ") + modelData.label)
+                }
+            }
+            onObjectAdded: (index, object) => adapterMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => adapterMenu.removeItem(object)
+        }
+    }
 
     // Click on a speed: only selects it (saved with "Apply").
     Connections {
@@ -1663,6 +1712,10 @@ Window {
     Connections {
         target: mainScreen.pageDetails.maActBootloader
         function onClicked() {
+            if (window.detailNodeId === can.adapterPdmNode) {
+                window.showToast(qsTr("This CAN_PDM is the adapter in use: its bootloader has no USB"), true)
+                return
+            }
             if (window.bootloaderEnabled)
                 bootloaderDialog.open()
         }

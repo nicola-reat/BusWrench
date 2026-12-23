@@ -59,6 +59,10 @@ int main(int argc, char *argv[])
         updater.retranslate();
     });
     can.setBitrate(settings.bitrate());      // speed saved in the settings
+    can.setAdapterPortAtStart(settings.adapter());   // adapter chosen in the Settings page
+    QObject::connect(&can, &CanBackend::adapterPortChanged, &settings, [&]() {
+        settings.setAdapter(can.adapterPort());
+    });
     can.connectBus(); //Activate bus
     const QUrl url(mainQmlFile);
     QObject::connect(

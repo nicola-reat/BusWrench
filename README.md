@@ -6,7 +6,7 @@
   <b>Flash and configure your CAN boards from one desktop app.</b>
 </p>
 
-BusWrench is a Windows desktop tool (Qt 6 / QML) that talks to the boards of a race car through a PEAK PCAN-USB adapter. It finds the boards on the CAN bus, updates their firmware entirely over CAN (no USB cable, no programmer), shows their details (uptime, flash partitions, errors, ...) and lets you edit the settings that were hard-coded in the firmware (sensor calibration, display texts, alarms, node ID, source of the value) without recompiling.
+BusWrench is a Windows desktop tool (Qt 6 / QML) that talks to the boards of a race car through a USB-CAN adapter: a PEAK PCAN-USB, a cheap slcan adapter (CANable, WeAct USB2CANFD) or the USB port of a CAN_PDM. It finds the boards on the CAN bus, updates their firmware entirely over CAN (no USB cable, no programmer), shows their details (uptime, flash partitions, errors, ...) and lets you edit the settings that were hard-coded in the firmware (sensor calibration, display texts, alarms, node ID, source of the value) without recompiling.
 
 The interface is in **English**, with **Italian** as an option in the settings.
 
@@ -75,6 +75,27 @@ frames.
 - Firmware update of STM32 boards through a small CAN bootloader, with its
   own flash panel and the "Enter bootloader" button.
 - Configuration of the CAN_PDM board (limits, thresholds, channel settings).
+
+## USB-CAN adapters
+
+| Adapter | How it is found | Notes |
+|---|---|---|
+| PEAK PCAN-USB | PEAK driver (PCAN-Basic) | Tried first |
+| CANable 1.0 / 2.0 | USB ID, slcan firmware | The *candleLight* (gs_usb) firmware has no COM port and is not supported: use the slcan firmware |
+| WeAct USB2CANFD V1 / V2 | USB ID `0483:5740` and the answer to `V` | slcan firmware |
+| CAN_PDM | Same USB ID, answers `V` with `CAN_PDM …` | The PDM is the adapter *and* a board: one USB cable reaches the whole bus. The bus runs at the speed saved in the PDM. That PDM cannot be updated through its own USB (its bootloader has no USB): use another adapter or the USB of the other PDM |
+| Any other slcan adapter | Chosen by hand | Settings › Adapter › its COM port |
+
+In **Settings › Adapter** the choice is *Automatic* (PEAK first, then the
+slcan adapters it knows), *PEAK PCAN-USB* only, or one COM port.
+
+The cheap adapters keep only 16 to 32 frames to send and do not confirm
+anything on the serial line, while an update block is 33 frames: BusWrench
+keeps at most 3 frames waiting in the adapter, timed on the bus speed, and
+turns on the automatic retransmission (`A1`). If frames are sent and nothing
+comes back for 300 ms the channel is closed and opened again (some adapters
+stop when a frame is never acknowledged). The CAN_PDM confirms every frame
+(`z`), so with it the next frame goes as soon as the previous ones are taken.
 
 ## Supported boards
 
@@ -256,20 +277,21 @@ of the CAN_GAUGE firmware, and in its DBC file for SavvyCAN
 ## Getting started
 
 **Use it (no programming)**
-1. Install the [PEAK driver](https://www.peak-system.com/) for the PCAN-USB.
+1. With a PCAN-USB, install the [PEAK driver](https://www.peak-system.com/).
+   A CANable, a WeAct or a CAN_PDM needs no driver on Windows 10/11.
 2. Download `BusWrench-x.y.z-win64.zip` from the
    [Releases page](https://github.com/nicola-reat/BusWrench/releases).
 3. Extract it anywhere and start `BusWrench.exe`.
-4. Connect the PCAN-USB: the status box in the sidebar turns green.
+4. Connect the adapter: the status box in the sidebar turns green.
 
 **Build it from the source**
 
 Requirements:
 - Windows 10/11
-- PEAK PCAN-USB adapter and the
+- A USB-CAN adapter (see above); for the PCAN-USB the
   [PEAK driver](https://www.peak-system.com/) (PCAN-Basic)
-- Qt 6.12 with MinGW, including **Qt Serial Bus**, Qt Quick, Qt Shader Tools
-  and Qt Linguist (translations)
+- Qt 6.12 with MinGW, including **Qt Serial Bus**, **Qt Serial Port**,
+  Qt Quick, Qt Shader Tools and Qt Linguist (translations)
 - CMake and Qt Creator
 
 Steps:
@@ -360,7 +382,9 @@ Assets/                        Logo of the README
 SW/BusWrench/
 ├── CMakeLists.txt             main project: version, translations, windeployqt, release_zip
 ├── App/                       C++ backend
-│   ├── canbackend.cpp         PCAN-USB, protocol, parameters, bus monitor
+│   ├── canbackend.cpp         adapters, protocol, parameters, bus monitor
+│   ├── slcandevice.cpp        slcan adapters (CANable, WeAct, CAN_PDM on USB)
+│   ├── pdmconfig.cpp          configuration of the CAN_PDM
 │   ├── updatemanager.cpp      firmware update
 │   ├── devicemodel.cpp        list of the boards found
 │   ├── nodeconfig.cpp         known nodes (name and icon)
@@ -389,9 +413,10 @@ SW/BusWrench/
 - [x] Input tab: value of the gauge from any CAN signal, with live bytes and preview
 - [x] English interface, Italian as an option
 - [x] Ready-to-use Windows release (zip)
-- [ ] STM32 CAN bootloader and update
-- [ ] Details page for STM32 (flash panel, "Enter bootloader")
-- [ ] Parameter configuration for CAN_PDM
+- [x] STM32 CAN bootloader and update
+- [x] Details page for STM32 (flash panel, "Enter bootloader")
+- [x] Parameter configuration for CAN_PDM
+- [x] slcan adapters (CANable, WeAct) and the CAN_PDM as a USB-CAN adapter
 
 ## License
 

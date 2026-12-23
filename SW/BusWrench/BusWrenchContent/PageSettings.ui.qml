@@ -15,6 +15,9 @@ Rectangle {
 
     // ---- aliases used by App.qml (export each one with "@" if you want) ----
     property alias adapterText: adapterText
+    property alias adapterBox: adapterBox
+    property alias maAdapter: maAdapter
+    property alias speedNote: speedNote
     property alias chip125: chip125
     property alias chip250: chip250
     property alias chip500: chip500
@@ -136,25 +139,44 @@ Rectangle {
             color: "#8fa3bf"
             font.pixelSize: 12
         }
+        // Click: list of the adapters (automatic, PEAK, serial ports)
         Rectangle {
+            id: adapterBox
             x: 16
             y: 72
             width: 328
             height: 40
             radius: 8
             color: "#0a1830"
-            border.color: "#2a4570"
+            border.color: maAdapter.containsMouse ? "#1e7bff" : "#2a4570"
             border.width: 1
 
             Text {
                 id: adapterText
                 x: 12
-                width: 304
+                width: 280
                 height: 40
                 text: qsTr("PCAN-USB  ·  USBBUS1")
                 color: "#c9d6ea"
                 font.pixelSize: 14
+                elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                x: 300
+                width: 20
+                height: 40
+                text: "\u25BE"
+                color: "#8fa3bf"
+                font.pixelSize: 14
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea {
+                id: maAdapter
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
             }
         }
 
@@ -280,6 +302,7 @@ Rectangle {
             border.width: 1
 
             Text {
+                id: speedNote
                 x: 12
                 y: 8
                 width: 304
