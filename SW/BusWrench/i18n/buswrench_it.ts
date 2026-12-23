@@ -2176,6 +2176,118 @@
 <context>
     <name>PdmConfig</name>
     <message>
+        <source>The continuous current cannot be 0</source>
+        <translation>La corrente continua non può essere 0</translation>
+    </message>
+    <message>
+        <source>The continuous current can be at most 100 A</source>
+        <translation>La corrente continua può essere al massimo 100 A</translation>
+    </message>
+    <message>
+        <source>The continuous current cannot be above the inrush (%1)</source>
+        <translation>La corrente continua non può superare lo spunto (%1)</translation>
+    </message>
+    <message>
+        <source>The continuous current cannot be above the short circuit (%1)</source>
+        <translation>La corrente continua non può superare il corto (%1)</translation>
+    </message>
+    <message>
+        <source>The continuous current must be above the open load (%1)</source>
+        <translation>La corrente continua deve essere sopra il carico aperto (%1)</translation>
+    </message>
+    <message>
+        <source>The inrush can be at most 150 A</source>
+        <translation>Lo spunto può essere al massimo 150 A</translation>
+    </message>
+    <message>
+        <source>The inrush must be at least the continuous current (%1)</source>
+        <translation>Lo spunto deve essere almeno la corrente continua (%1)</translation>
+    </message>
+    <message>
+        <source>The short circuit can be at most 150 A</source>
+        <translation>Il corto può essere al massimo 150 A</translation>
+    </message>
+    <message>
+        <source>The short circuit must be at least the continuous current (%1)</source>
+        <translation>Il corto deve essere almeno la corrente continua (%1)</translation>
+    </message>
+    <message>
+        <source>The open load must be below the continuous current (%1)</source>
+        <translation>Il carico aperto deve essere sotto la corrente continua (%1)</translation>
+    </message>
+    <message>
+        <source>The inrush time can be at most 10 s</source>
+        <translation>Il tempo di spunto può essere al massimo 10 s</translation>
+    </message>
+    <message>
+        <source>At most 125 °C</source>
+        <translation>Al massimo 125 °C</translation>
+    </message>
+    <message>
+        <source>Must be above the switch-on temperature (%1)</source>
+        <translation>Deve essere sopra la temperatura di riaccensione (%1)</translation>
+    </message>
+    <message>
+        <source>Must be below the switch-off temperature (%1)</source>
+        <translation>Deve essere sotto la temperatura di spegnimento (%1)</translation>
+    </message>
+    <message>
+        <source>Cannot be below 0 °C</source>
+        <translation>Non può essere sotto 0 °C</translation>
+    </message>
+    <message>
+        <source>Between 0 and 125 °C</source>
+        <translation>Tra 0 e 125 °C</translation>
+    </message>
+    <message>
+        <source>At least 6.00 V</source>
+        <translation>Almeno 6,00 V</translation>
+    </message>
+    <message>
+        <source>Must be below the switch-on voltage (%1)</source>
+        <translation>Deve essere sotto la tensione di riaccensione (%1)</translation>
+    </message>
+    <message>
+        <source>At most 16.00 V</source>
+        <translation>Al massimo 16,00 V</translation>
+    </message>
+    <message>
+        <source>Must be above the switch-off voltage (%1)</source>
+        <translation>Deve essere sopra la tensione di spegnimento (%1)</translation>
+    </message>
+    <message>
+        <source>Between 10 and 1000 ms</source>
+        <translation>Tra 10 e 1000 ms</translation>
+    </message>
+    <message>
+        <source>Between 50 and 5000 ms</source>
+        <translation>Tra 50 e 5000 ms</translation>
+    </message>
+    <message>
+        <source>At most 10000 ms</source>
+        <translation>Al massimo 10000 ms</translation>
+    </message>
+    <message>
+        <source>Between 0.500 and 1.500</source>
+        <translation>Tra 0,500 e 1,500</translation>
+    </message>
+    <message>
+        <source>Between 20 and 1000 ms</source>
+        <translation>Tra 20 e 1000 ms</translation>
+    </message>
+    <message>
+        <source>Between 0x001 and 0x5EC (the last frame is this ID + 0x13)</source>
+        <translation>Tra 0x001 e 0x5EC (l'ultimo frame è questo ID + 0x13)</translation>
+    </message>
+    <message>
+        <source>At most 100 %</source>
+        <translation>Al massimo 100 %</translation>
+    </message>
+    <message>
+        <source>Nothing sent, fix the value in red first. %1</source>
+        <translation>Non inviato niente, prima correggi il valore in rosso. %1</translation>
+    </message>
+    <message>
         <source>This firmware cannot switch the outputs from BusWrench</source>
         <translation>Questo firmware non permette di comandare le uscite da BusWrench</translation>
     </message>

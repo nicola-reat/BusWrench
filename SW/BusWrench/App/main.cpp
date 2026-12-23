@@ -22,10 +22,16 @@ int main(int argc, char *argv[])
     // Names used by QSettings to decide where the settings are saved.
     QCoreApplication::setOrganizationName("BusWrench");
     QCoreApplication::setApplicationName("BusWrench");
+#ifdef BUSWRENCH_VERSION_STR
+    QCoreApplication::setApplicationVersion(QStringLiteral(BUSWRENCH_VERSION_STR));
+#endif
     QQmlApplicationEngine engine;
 
     AppSettings settings; //created after the names above are set
     engine.rootContext()->setContextProperty("settings", &settings);
+    // Version of BusWrench and of Qt, shown in the Settings page
+    engine.rootContext()->setContextProperty("appVersion", QCoreApplication::applicationVersion());
+    engine.rootContext()->setContextProperty("qtVersion", QString::fromLatin1(qVersion()));
 
     // Language. The texts in the code are in English; the Italian ones come from
     // i18n/buswrench_it.ts, built into the program by CMake as buswrench_it.qm.

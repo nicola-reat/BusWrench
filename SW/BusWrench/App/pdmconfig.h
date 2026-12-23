@@ -78,6 +78,9 @@ public:
     Q_INVOKABLE QVariant boardValue(int param, int index = 0) const;
     Q_INVOKABLE bool isChanged(int param, int index = 0) const;
     Q_INVOKABLE bool isRefused(int param, int index = 0) const;
+    // Same checks as the firmware (Params_Check): "" if the value fits with
+    // the others, otherwise the reason, for the red field and its tooltip.
+    Q_INVOKABLE QString problem(int param, int index = 0) const;
     // Change of a value on the page (not sent yet). Equal to the board: no change.
     Q_INVOKABLE void setValue(int param, int index, qint64 value);
 
@@ -148,6 +151,7 @@ private:
 
     QHash<quint32, quint32> m_board;    // values of the board
     QHash<quint32, quint32> m_edit;     // changes made on the page
+    QString firstProblem() const;        // first value in red, with the output name ("H2: ...")
     QSet<quint32> m_refused;            // changes the board refused at the last "Send"
 
     Job m_job = JobNone;

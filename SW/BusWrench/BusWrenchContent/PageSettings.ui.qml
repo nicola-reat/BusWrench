@@ -18,6 +18,7 @@ Rectangle {
     property alias adapterBox: adapterBox
     property alias maAdapter: maAdapter
     property alias speedNote: speedNote
+    property alias versionText: versionText
     property alias chip125: chip125
     property alias chip250: chip250
     property alias chip500: chip500
@@ -438,6 +439,19 @@ Rectangle {
             color: "#8fa3bf"
             font.pixelSize: 12
             wrapMode: Text.WordWrap
+        }
+
+        // Version of the program (set in App.qml)
+        Text {
+            id: versionText
+            x: 16
+            y: 480
+            width: 328
+            height: 20
+            text: "BusWrench 1.1.0"
+            color: "#5b6e8c"
+            font.pixelSize: 11
+            verticalAlignment: Text.AlignVCenter
         }
 
         // Apply button

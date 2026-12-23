@@ -656,6 +656,8 @@ Window {
         pageUpdate.btnChange.opacity: updater.busy ? 0.4 : 1.0
 
         // ---- Settings page ----
+        pageSettings.versionText.text: "BusWrench " + appVersion + "  \u00B7  Qt " + qtVersion
+
         // Adapter in use, or what is being searched
         pageSettings.adapterText.text: can.connected
                                        ? can.adapterName

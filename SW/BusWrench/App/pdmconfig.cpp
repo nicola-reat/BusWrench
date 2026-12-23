@@ -181,6 +181,156 @@ bool PdmConfig::isRefused(int param, int index) const
     return m_refused.contains(key(param, index));
 }
 
+/* ============================================================================
+ * Checks: the same rules as Params_Check() in the firmware (pdm_params.c),
+ * so a value that the board would refuse is shown in red at once, with the
+ * reason, and is not sent.
+ * ========================================================================== */
+namespace {
+const char *const OUT_LABEL[] = { "H1", "H2", "H3", "M1", "M2", "L1", "L2", "L3", "L4" };
+QString amps(qint64 mA)   { return QString::number(mA / 1000.0, 'f', 1) + QStringLiteral(" A"); }
+QString degC(qint64 dC)   { return QString::number(dC / 10.0, 'f', 1) + QStringLiteral(" \u00B0C"); }
+QString volts(qint64 mV)  { return QString::number(mV / 1000.0, 'f', 2) + QStringLiteral(" V"); }
+}
+
+QString PdmConfig::problem(int param, int index) const
+{
+    const QVariant v = value(param, index);
+    if (!v.isValid())
+        return QString();
+    const qint64 x = v.toLongLong();
+
+    // Value of another parameter; "known" false while it is not read yet
+    auto other = [this](int p, int i, bool *known) -> qint64 {
+        const QVariant o = value(p, i);
+        *known = o.isValid();
+        return o.toLongLong();
+    };
+    bool k = false;
+
+    switch (param) {
+    /* ---- Currents of one output: open load < continuous <= inrush, continuous <= short ---- */
+    case PDM_PAR_OUT_MAX_CURRENT: {
+        if (x <= 0)
+            return tr("The continuous current cannot be 0");
+        if (x > 100000)
+            return tr("The continuous current can be at most 100 A");
+        const qint64 inrush = other(PDM_PAR_OUT_INRUSH_CURRENT, index, &k);
+        if (k && inrush < x)
+            return tr("The continuous current cannot be above the inrush (%1)").arg(amps(inrush));
+        const qint64 shortA = other(PDM_PAR_OUT_SHORT_CIRCUIT, index, &k);
+        if (k && shortA < x)
+            return tr("The continuous current cannot be above the short circuit (%1)").arg(amps(shortA));
+        const qint64 open = other(PDM_PAR_OUT_OPEN_LOAD, index, &k);
+        if (k && open >= x)
+            return tr("The continuous current must be above the open load (%1)").arg(amps(open));
+        return QString();
+    }
+    case PDM_PAR_OUT_INRUSH_CURRENT: {
+        if (x > 150000)
+            return tr("The inrush can be at most 150 A");
+        const qint64 mx = other(PDM_PAR_OUT_MAX_CURRENT, index, &k);
+        if (k && x < mx)
+            return tr("The inrush must be at least the continuous current (%1)").arg(amps(mx));
+        return QString();
+    }
+    case PDM_PAR_OUT_SHORT_CIRCUIT: {
+        if (x > 150000)
+            return tr("The short circuit can be at most 150 A");
+        const qint64 mx = other(PDM_PAR_OUT_MAX_CURRENT, index, &k);
+        if (k && x < mx)
+            return tr("The short circuit must be at least the continuous current (%1)").arg(amps(mx));
+        return QString();
+    }
+    case PDM_PAR_OUT_OPEN_LOAD: {
+        const qint64 mx = other(PDM_PAR_OUT_MAX_CURRENT, index, &k);
+        if (k && x >= mx)
+            return tr("The open load must be below the continuous current (%1)").arg(amps(mx));
+        return QString();
+    }
+    case PDM_PAR_OUT_INRUSH_TIME:
+        return x > 10000 ? tr("The inrush time can be at most 10 s") : QString();
+
+    /* ---- Temperature: each level switches back on below its switch-off value ---- */
+    case PDM_PAR_TEMP_LOW_OFF: case PDM_PAR_TEMP_MEDIUM_OFF: case PDM_PAR_TEMP_CRITICAL_OFF: {
+        if (param == PDM_PAR_TEMP_CRITICAL_OFF && x > 1250)
+            return tr("At most 125 \u00B0C");
+        const qint64 on = other(param + 1, 0, &k);
+        if (k && on >= x)
+            return tr("Must be above the switch-on temperature (%1)").arg(degC(on));
+        return QString();
+    }
+    case PDM_PAR_TEMP_LOW_ON: case PDM_PAR_TEMP_MEDIUM_ON: case PDM_PAR_TEMP_CRITICAL_ON: {
+        const qint64 off = other(param - 1, 0, &k);
+        if (k && x >= off)
+            return tr("Must be below the switch-off temperature (%1)").arg(degC(off));
+        return QString();
+    }
+    case PDM_PAR_TEMP_WARNING:
+        return x < 0 ? tr("Cannot be below 0 \u00B0C") : QString();
+    case PDM_PAR_TEMP_ALERT_LED:
+        return (x < 0 || x > 1250) ? tr("Between 0 and 125 \u00B0C") : QString();
+
+    /* ---- Battery: each level switches back on above its switch-off value ---- */
+    case PDM_PAR_BATT_LOW_OFF: case PDM_PAR_BATT_MEDIUM_OFF: case PDM_PAR_BATT_CRITICAL_OFF: {
+        if (param == PDM_PAR_BATT_CRITICAL_OFF && x < 6000)
+            return tr("At least 6.00 V");
+        const qint64 on = other(param + 1, 0, &k);
+        if (k && on <= x)
+            return tr("Must be below the switch-on voltage (%1)").arg(volts(on));
+        return QString();
+    }
+    case PDM_PAR_BATT_LOW_ON: case PDM_PAR_BATT_MEDIUM_ON: case PDM_PAR_BATT_CRITICAL_ON: {
+        if (param == PDM_PAR_BATT_LOW_ON && x > 16000)
+            return tr("At most 16.00 V");
+        const qint64 off = other(param - 1, 0, &k);
+        if (k && x <= off)
+            return tr("Must be above the switch-off voltage (%1)").arg(volts(off));
+        return QString();
+    }
+
+    /* ---- Times, calibration, CAN ---- */
+    case PDM_PAR_SHORT_CONFIRM:
+        return (x < 10 || x > 1000) ? tr("Between 10 and 1000 ms") : QString();
+    case PDM_PAR_OPENLOAD_CONFIRM:
+        return (x < 50 || x > 5000) ? tr("Between 50 and 5000 ms") : QString();
+    case PDM_PAR_OPENLOAD_DELAY:
+        return x > 10000 ? tr("At most 10000 ms") : QString();
+    case PDM_PAR_BATT_GAIN: case PDM_PAR_OUT_CURRENT_GAIN:
+        return (x < 500 || x > 1500) ? tr("Between 0.500 and 1.500") : QString();
+    case PDM_PAR_TLM_PERIOD:
+        return (x < 20 || x > 1000) ? tr("Between 20 and 1000 ms") : QString();
+    case PDM_PAR_TLM_BASE_ID:
+        return (x == 0 || x + 0x13 >= 0x600) ? tr("Between 0x001 and 0x5EC (the last frame is this ID + 0x13)") : QString();
+    case PDM_PAR_KEYPAD_BRIGHTNESS:
+        return x > 100 ? tr("At most 100 %") : QString();
+    default:
+        return QString();
+    }
+}
+
+QString PdmConfig::firstProblem() const
+{
+    // Values in the page: the ones read from the board and the ones changed
+    QList<quint32> keys = m_board.keys();
+    for (quint32 k : m_edit.keys())
+        if (!m_board.contains(k))
+            keys << k;
+    std::sort(keys.begin(), keys.end());
+
+    for (quint32 k : std::as_const(keys)) {
+        const int param = int(k >> 8);
+        const int index = int(k & 0xFF);
+        const QString p = problem(param, index);
+        if (p.isEmpty())
+            continue;
+        if (param >= PDM_PAR_OUT_NAME && param <= PDM_PAR_OUT_CURRENT_GAIN && index < 9)
+            return QStringLiteral("%1: %2").arg(QLatin1String(OUT_LABEL[index]), p);
+        return p;
+    }
+    return QString();
+}
+
 void PdmConfig::setValue(int param, int index, qint64 value)
 {
     const quint32 k = key(param, index);
@@ -193,6 +343,13 @@ void PdmConfig::setValue(int param, int index, qint64 value)
 
     m_refused.remove(k);
     touch();
+
+    // Wrong with the other values: say why at once (the field is red)
+    const QString p = problem(param, index);
+    if (!p.isEmpty()) {
+        const bool output = param >= PDM_PAR_OUT_NAME && param <= PDM_PAR_OUT_CURRENT_GAIN && index < 9;
+        emit message(output ? QStringLiteral("%1: %2").arg(QLatin1String(OUT_LABEL[index]), p) : p, true);
+    }
 }
 
 
@@ -286,6 +443,11 @@ void PdmConfig::sendChanges()
         return;
     if (m_edit.isEmpty()) {
         emit message(tr("No changes to send"), false);
+        return;
+    }
+    const QString bad = firstProblem();
+    if (!bad.isEmpty()) {
+        emit message(tr("Nothing sent, fix the value in red first. %1").arg(bad), true);
         return;
     }
 

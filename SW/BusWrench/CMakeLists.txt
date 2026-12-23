@@ -5,11 +5,12 @@ option(BUILD_QDS_COMPONENTS "Build design studio components" ON)
 
 project(BusWrenchApp LANGUAGES CXX)
 
-# Version of BusWrench, used in the name of the release package. It is NOT put
+# Version of BusWrench, used in the name of the release package and shown in
+# the Settings page (BUSWRENCH_VERSION_STR in the code). It is NOT put
 # in project(): the Qt Design Studio components (Dependencies/Components) take
 # PROJECT_VERSION as the version of their QML modules, and with 1.0.0 some of
 # their types (e.g. StudioApplication, added in 6.2) would not exist.
-set(BUSWRENCH_VERSION "1.0.0")
+set(BUSWRENCH_VERSION "1.1.0")
 
 # Needed so CMake can compile the .rc file (icon of the .exe) on Windows
 if(WIN32)
@@ -39,6 +40,11 @@ qt_add_executable(${CMAKE_PROJECT_NAME}
     App/pdmconfig.h App/pdmconfig.cpp
     App/pdm_param_ids.h
     App/slcandevice.h App/slcandevice.cpp
+)
+
+# The version for the code (Settings page, QCoreApplication::applicationVersion)
+target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+    BUSWRENCH_VERSION_STR="${BUSWRENCH_VERSION}"
 )
 
 # Italian translation: i18n/buswrench_it.ts is compiled into buswrench_it.qm

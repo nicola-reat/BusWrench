@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 
 /*
  * PagePdmConfig.qml - configuration page of a CAN_PDM board (1000 x 700)
@@ -156,6 +157,9 @@ Rectangle {
         readonly property var v: { pdm.revision; return pdm.value(param, idx) }
         readonly property bool changed: { pdm.revision; return pdm.isChanged(param, idx) }
         readonly property bool refused: { pdm.revision; return pdm.isRefused(param, idx) }
+        // Same rules as the board: the reason, or "" if the value is fine
+        readonly property string problem: { pdm.revision; return pdm.problem(param, idx) }
+        readonly property bool bad: refused || problem !== ""
 
         function show(x) {
             if (x === undefined) return "–"
@@ -183,8 +187,14 @@ Rectangle {
         radius: 5
         color: "#0a1830"
         border.width: 1
-        border.color: refused ? "#f87171" : changed ? "#f5a524"
+        border.color: bad ? "#f87171" : changed ? "#f5a524"
                     : inp.activeFocus ? "#1e7bff" : "#2a4570"
+
+        // The reason under the mouse
+        HoverHandler { id: nfHover }
+        ToolTip.visible: nfHover.hovered && nf.problem !== ""
+        ToolTip.text: nf.problem
+        ToolTip.delay: 300
 
         TextInput {
             id: inp
@@ -193,7 +203,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: Text.AlignVCenter
             horizontalAlignment: nf.hex ? Text.AlignLeft : Text.AlignRight
-            color: nf.refused ? "#fca5a5" : nf.changed ? "#ffd38a" : "#e6edf7"
+            color: nf.bad ? "#fca5a5" : nf.changed ? "#ffd38a" : "#e6edf7"
             font.family: "Consolas"
             font.pixelSize: 13
             selectByMouse: true
