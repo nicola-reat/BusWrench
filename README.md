@@ -10,9 +10,8 @@ BusWrench is a Windows desktop tool (Qt 6 / QML) that talks to the boards of a r
 
 The interface is in **English**, with **Italian** as an option in the settings.
 
-**Download:** the ready-to-use Windows version is on the
-[Releases page](https://github.com/nicola-reat/BusWrench/releases): extract
-the zip and start `BusWrench.exe`, no Qt installation needed.
+**Download:** [latest release](https://github.com/nicola-reat/BusWrench/releases/latest) (`BusWrench-1.1.0-win64.zip`):
+extract the zip and start `BusWrenchApp.exe`, no Qt installation needed.
 
 It was born for the electronics of a BMW E36 race car, but the protocol is
 simple and open: any board can join the bus by implementing the same few
@@ -280,8 +279,8 @@ of the CAN_GAUGE firmware, and in its DBC file for SavvyCAN
 1. With a PCAN-USB, install the [PEAK driver](https://www.peak-system.com/).
    A CANable, a WeAct or a CAN_PDM needs no driver on Windows 10/11.
 2. Download `BusWrench-x.y.z-win64.zip` from the
-   [Releases page](https://github.com/nicola-reat/BusWrench/releases).
-3. Extract it anywhere and start `BusWrench.exe`.
+   [latest release](https://github.com/nicola-reat/BusWrench/releases/latest) (today 1.1.0).
+3. Extract it anywhere and start `BusWrenchApp.exe`.
 4. Connect the adapter: the status box in the sidebar turns green.
 
 **Build it from the source**
@@ -299,9 +298,10 @@ Steps:
    MinGW kit.
 2. Build and run. After every build `windeployqt` copies the Qt files next to
    the exe, so it also starts outside Qt Creator.
-3. To make a release, build the **`release_zip`** target in Release: it
-   creates `release/BusWrench-x.y.z-win64.zip` in the build folder, with
-   everything needed.
+3. To make a release, build the **`release_zip`** target in Release (it is
+   not built by a normal build: in Qt Creator **Ctrl+K**, `cm release_zip`).
+   It creates `BusWrench-x.y.z-win64.zip` in the build folder (and the same
+   files, not compressed, in `release/`), with everything needed.
    The version is `BUSWRENCH_VERSION` in `SW/BusWrench/CMakeLists.txt`.
 
 The UI was designed in Qt Design Studio (`*.ui.qml` files); the logic is in
