@@ -417,6 +417,10 @@ SW/BusWrench/
 - [x] Details page for STM32 (flash panel, "Enter bootloader")
 - [x] Parameter configuration for CAN_PDM
 - [x] slcan adapters (CANable, WeAct) and the CAN_PDM as a USB-CAN adapter
+- [x] PDM values checked while typing, with the reason; version in Settings
+- [x] **1.1.0 released**
+- [ ] Keypad page (Blink Marine settings, shared by both PDMs)
+- [ ] CAN_PDM 1.2.0: inputs and output modes on the configuration page
 
 ## License
 
